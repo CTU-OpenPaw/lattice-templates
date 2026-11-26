@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "latticedx.public-form/v1",
+  "platformVersion": "0.4.2",
+  "license": "Apache-2.0",
+  "slug": "customer-service-ticket",
+  "title": "Customer Service & Support Ticket",
+  "description": "Zero-PII public customer service ticket form for SLA triage and support desk dispatch.",
+  "targetCollection": "latticeServiceTickets",
+  "allowedFieldsJson": [
+    {
+      "name": "title",
+      "label": "Issue Title",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Delayed cold-box handoff on Route CT-04"
+    },
+    {
+      "name": "description",
+      "label": "Details",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Provide order reference code, hub name, and requested resolution."
+    },
+    {
+      "name": "contactEmail",
+      "label": "Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "support-contact@customer.example.com"
+    },
+    {
+      "name": "severity",
+      "label": "Severity",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "title",
+      "label": "Issue Title",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Delayed cold-box handoff on Route CT-04"
+    },
+    {
+      "name": "description",
+      "label": "Details",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Provide order reference code, hub name, and requested resolution."
+    },
+    {
+      "name": "contactEmail",
+      "label": "Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "support-contact@customer.example.com"
+    },
+    {
+      "name": "severity",
+      "label": "Severity",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  ],
+  "defaultValuesJson": {
+    "channel": "public_form",
+    "severity": "medium"
+  },
+  "honeypotField": "_hp_website",
+  "rateLimitPerMinute": 20,
+  "rateLimitPerMin": 20,
+  "requireAccessToken": false,
+  "workflowRuleKey": "auto_sla_breach_escalation",
+  "active": true,
+  "isActive": true
+}

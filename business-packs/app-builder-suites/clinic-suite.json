@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "latticedx.app-builder-suite/v1",
+  "version": "0.4.2",
+  "license": "Apache-2.0",
+  "planEndpoint": "dxosAi:planBuiltApp",
+  "buildEndpoint": "dxosAi:buildBuiltApp",
+  "samplePrompts": [
+    "Tạo ứng dụng quản lý phòng khám đa khoa gồm bệnh nhân, phiếu khám và đơn thuốc"
+  ],
+  "spec": {
+    "appKey": "clinic-suite",
+    "appName": "Quản lý Phòng khám Đa khoa",
+    "creativeTheme": "clean-light",
+    "collections": [
+      {
+        "collectionName": "latticeCustomClinicPatients",
+        "collectionTitle": "Bệnh nhân",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "title": "Mã bệnh nhân",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "fullName",
+            "type": "string",
+            "title": "Họ và tên",
+            "required": true
+          },
+          {
+            "name": "phone",
+            "type": "string",
+            "title": "Số điện thoại"
+          },
+          {
+            "name": "allergies",
+            "type": "text",
+            "title": "Tiền sử dị ứng"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "title": "Trạng thái"
+          }
+        ]
+      },
+      {
+        "collectionName": "latticeCustomClinicVisits",
+        "collectionTitle": "Phiếu Khám bệnh",
+        "fields": [
+          {
+            "name": "visitCode",
+            "type": "string",
+            "title": "Mã lượt khám",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "patient",
+            "type": "belongsTo",
+            "target": "latticeCustomClinicPatients",
+            "title": "Bệnh nhân"
+          },
+          {
+            "name": "doctorName",
+            "type": "string",
+            "title": "Bác sĩ phụ trách"
+          },
+          {
+            "name": "diagnosis",
+            "type": "text",
+            "title": "Chẩn đoán"
+          },
+          {
+            "name": "feeVnd",
+            "type": "float",
+            "title": "Phí khám (VNĐ)"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "title": "Trạng thái"
+          }
+        ]
+      },
+      {
+        "collectionName": "latticeCustomClinicPrescriptions",
+        "collectionTitle": "Đơn thuốc",
+        "fields": [
+          {
+            "name": "rxCode",
+            "type": "string",
+            "title": "Mã đơn thuốc",
+            "required": true
+          },
+          {
+            "name": "visit",
+            "type": "belongsTo",
+            "target": "latticeCustomClinicVisits",
+            "title": "Phiếu khám"
+          },
+          {
+            "name": "medication",
+            "type": "string",
+            "title": "Tên thuốc"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "title": "Số lượng"
+          },
+          {
+            "name": "unitPrice",
+            "type": "float",
+            "title": "Đơn giá"
+          },
+          {
+            "name": "totalAmount",
+            "type": "formula",
+            "interface": "formula",
+            "formulaExpression": "quantity * unitPrice",
+            "formulaReturnType": "float",
+            "title": "Thành tiền"
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "roleName": "ldx_clinic_staff",
+        "roleTitle": "Nhân viên Phòng khám"
+      }
+    ],
+    "portals": [
+      {
+        "portalSlug": "clinic-ops",
+        "pageTitle": "Quản lý Phòng khám Đa khoa",
+        "roleName": "ldx_clinic_staff",
+        "collectionName": "latticeCustomClinicVisits",
+        "creativeTheme": "clean-light",
+        "blocks": [
+          {
+            "blockUse": "DxosPortalHeroBlockModel",
+            "title": "Cổng Phòng khám Đa khoa"
+          },
+          {
+            "blockUse": "DxosRecordWorkbenchBlockModel",
+            "title": "Hàng chờ Khám bệnh",
+            "collection": "latticeCustomClinicVisits"
+          },
+          {
+            "blockUse": "DxosBiChartBlockModel",
+            "title": "Thống kê Lượt khám theo Trạng thái",
+            "collection": "latticeCustomClinicVisits",
+            "chartType": "bar",
+            "groupBy": "status",
+            "metricOp": "count"
+          }
+        ]
+      }
+    ]
+  }
+}

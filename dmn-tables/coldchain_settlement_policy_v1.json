@@ -1,0 +1,125 @@
+{
+  "tableKey": "coldchain_settlement_policy_v1",
+  "name": "Chính sách Đối soát Bồi thường Sự cố Chuỗi lạnh",
+  "description": "Đánh giá mức độ sự cố, nhiệt độ vượt ngưỡng, điểm rủi ro và giá trị yêu cầu để xác định hạng mức, tỷ lệ bồi thường, phê duyệt và vai trò phụ trách.",
+  "hitPolicy": "FIRST",
+  "inputsJson": [
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "riskScore",
+      "type": "number"
+    },
+    {
+      "name": "temperatureC",
+      "type": "number"
+    },
+    {
+      "name": "amount",
+      "type": "number"
+    },
+    {
+      "name": "slaOverdueMinutes",
+      "type": "number"
+    }
+  ],
+  "outputsJson": [
+    {
+      "name": "settlementTier",
+      "type": "string"
+    },
+    {
+      "name": "settlementRatePct",
+      "type": "number"
+    },
+    {
+      "name": "approveClaim",
+      "type": "boolean"
+    },
+    {
+      "name": "assignedRole",
+      "type": "string"
+    }
+  ],
+  "rulesJson": [
+    {
+      "id": "r1",
+      "when": {
+        "severity": "critical",
+        "temperatureC": {
+          "op": "gt",
+          "value": -12
+        }
+      },
+      "then": {
+        "settlementTier": "critical",
+        "settlementRatePct": 85,
+        "approveClaim": true,
+        "assignedRole": "ldx_manager"
+      }
+    },
+    {
+      "id": "r2",
+      "when": {
+        "riskScore": {
+          "op": "gte",
+          "value": 75
+        }
+      },
+      "then": {
+        "settlementTier": "critical",
+        "settlementRatePct": 85,
+        "approveClaim": true,
+        "assignedRole": "ldx_manager"
+      }
+    },
+    {
+      "id": "r3",
+      "when": {
+        "temperatureC": {
+          "op": "gt",
+          "value": -12
+        },
+        "amount": {
+          "op": "gte",
+          "value": 15000000
+        }
+      },
+      "then": {
+        "settlementTier": "escalated",
+        "settlementRatePct": 40,
+        "approveClaim": true,
+        "assignedRole": "ldx_manager"
+      }
+    },
+    {
+      "id": "r4",
+      "when": {
+        "riskScore": {
+          "op": "gte",
+          "value": 40
+        }
+      },
+      "then": {
+        "settlementTier": "escalated",
+        "settlementRatePct": 40,
+        "approveClaim": false,
+        "assignedRole": "ldx_operator"
+      }
+    },
+    {
+      "id": "r5",
+      "when": {},
+      "then": {
+        "settlementTier": "standard",
+        "settlementRatePct": 0,
+        "approveClaim": false,
+        "assignedRole": "ldx_operator"
+      }
+    }
+  ],
+  "version": 1,
+  "platformVersion": "0.4.2"
+}

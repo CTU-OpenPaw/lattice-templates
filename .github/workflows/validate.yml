@@ -1,0 +1,38 @@
+# @file LatticeDX — Community Templates & Blueprints
+# @author CTU-OpenPaw
+# @copyright (C) 2026 CTU-OpenPaw
+# @license Apache-2.0
+# @see https://github.com/CTU-OpenPaw/lattice-templates
+# SPDX-License-Identifier: Apache-2.0
+name: Validate Templates
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate JSON Schemas, SPDX & OSS Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Syntax check validator script
+        run: node --check scripts/validate-templates.mjs
+
+      - name: Run template validator
+        run: npm run validate

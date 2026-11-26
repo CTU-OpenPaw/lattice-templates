@@ -1,0 +1,14 @@
+# @file LatticeDX — Community Templates & Blueprints
+# @author CTU-OpenPaw
+# @copyright (C) 2026 CTU-OpenPaw
+# @license Apache-2.0
+# @see https://github.com/CTU-OpenPaw/lattice-templates
+# SPDX-License-Identifier: Apache-2.0
+blank_issues_enabled: false
+contact_links:
+  - name: Báo cáo lỗ hổng bảo mật / Security Vulnerability Report
+    url: https://github.com/CTU-OpenPaw/lattice-templates/security/advisories/new
+    about: Không mở issue công khai cho secret bị lộ, lỗ hổng XSS hoặc payload không an toàn.
+  - name: Tài liệu chính thức LatticeDX / Official Documentation
+    url: https://ctu-openpaw.github.io/lattice-docs/
+    about: Tra cứu hướng dẫn kiến trúc, cài đặt và tham chiếu API cho LatticeDX v0.4.2.

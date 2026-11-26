@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "latticedx.app-builder-suite/v1",
+  "version": "0.4.2",
+  "license": "Apache-2.0",
+  "planEndpoint": "dxosAi:planBuiltApp",
+  "buildEndpoint": "dxosAi:buildBuiltApp",
+  "samplePrompts": [
+    "Xây dựng hệ thống CRM bán hàng B2B theo dõi khách hàng và pipeline cơ hội"
+  ],
+  "spec": {
+    "appKey": "b2b-crm-suite",
+    "appName": "CRM Bán hàng B2B",
+    "creativeTheme": "royal-indigo",
+    "collections": [
+      {
+        "collectionName": "latticeCustomCrmAccounts",
+        "collectionTitle": "Khách hàng Doanh nghiệp",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "title": "Mã KH",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "companyName",
+            "type": "string",
+            "title": "Tên doanh nghiệp",
+            "required": true
+          },
+          {
+            "name": "taxCode",
+            "type": "string",
+            "title": "Mã số thuế"
+          },
+          {
+            "name": "tier",
+            "type": "string",
+            "title": "Phân hạng"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "title": "Trạng thái"
+          }
+        ]
+      },
+      {
+        "collectionName": "latticeCustomCrmDeals",
+        "collectionTitle": "Cơ hội Kinh doanh B2B",
+        "fields": [
+          {
+            "name": "dealCode",
+            "type": "string",
+            "title": "Mã cơ hội",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "title": "Tên cơ hội",
+            "required": true
+          },
+          {
+            "name": "account",
+            "type": "belongsTo",
+            "target": "latticeCustomCrmAccounts",
+            "title": "Khách hàng"
+          },
+          {
+            "name": "stage",
+            "type": "string",
+            "title": "Giai đoạn"
+          },
+          {
+            "name": "valueVnd",
+            "type": "float",
+            "title": "Giá trị (VNĐ)"
+          },
+          {
+            "name": "probability",
+            "type": "float",
+            "title": "Xác suất (%)"
+          },
+          {
+            "name": "expectedRevenue",
+            "type": "formula",
+            "interface": "formula",
+            "formulaExpression": "valueVnd * probability / 100",
+            "formulaReturnType": "float",
+            "title": "Doanh thu kỳ vọng"
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "roleName": "ldx_crm_sales",
+        "roleTitle": "Kinh doanh B2B"
+      }
+    ],
+    "portals": [
+      {
+        "portalSlug": "b2b-crm",
+        "pageTitle": "CRM Bán hàng B2B",
+        "roleName": "ldx_crm_sales",
+        "collectionName": "latticeCustomCrmDeals",
+        "creativeTheme": "royal-indigo",
+        "blocks": [
+          {
+            "blockUse": "DxosPortalHeroBlockModel",
+            "title": "CRM Bán hàng B2B"
+          },
+          {
+            "blockUse": "DxosKanbanScheduleBlockModel",
+            "title": "Pipeline Cơ hội B2B",
+            "collection": "latticeCustomCrmDeals",
+            "statusField": "stage"
+          },
+          {
+            "blockUse": "DxosBiChartBlockModel",
+            "title": "Giá trị Cơ hội theo Giai đoạn",
+            "collection": "latticeCustomCrmDeals",
+            "chartType": "bar",
+            "groupBy": "stage",
+            "metricOp": "sum",
+            "metricField": "valueVnd"
+          }
+        ]
+      }
+    ]
+  }
+}

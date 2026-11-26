@@ -1,0 +1,258 @@
+{
+  "schemaVersion": "latticedx.dmn-evaluations/v1",
+  "platformVersion": "0.4.2",
+  "description": "12 deterministic DMN test cases covering every rule across cold_chain_approval_v1, cmms_priority_routing_v1, and coldchain_settlement_policy_v1.",
+  "evaluations": [
+    {
+      "tableKey": "cold_chain_approval_v1",
+      "file": "cold_chain_approval_v1.json",
+      "cases": [
+        {
+          "caseId": "ORD-CC-001",
+          "description": "Peak MKT temperature exceeds 8 C -> quality hold director within 15 minutes",
+          "context": {
+            "totalAmountM": 320,
+            "maxTempC": 11.4
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 0,
+            "result": {
+              "approvalTier": "quality_hold_director",
+              "slaMinutes": 15
+            }
+          }
+        },
+        {
+          "caseId": "ORD-CC-002",
+          "description": "Temperature within 2-8 C range but order value exceeds 500M -> director approval within 45 minutes",
+          "context": {
+            "totalAmountM": 680,
+            "maxTempC": 4.8
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 1,
+            "result": {
+              "approvalTier": "director_approval",
+              "slaMinutes": 45
+            }
+          }
+        },
+        {
+          "caseId": "ORD-CC-003",
+          "description": "Standard order within temperature and value thresholds -> wildcard fallback manager approval within 120 minutes",
+          "context": {
+            "totalAmountM": 185,
+            "maxTempC": 4.2
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 2,
+            "result": {
+              "approvalTier": "manager_approval",
+              "slaMinutes": 120
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tableKey": "cmms_priority_routing_v1",
+      "file": "cmms_priority_routing_v1.json",
+      "cases": [
+        {
+          "caseId": "WO-CC-001",
+          "description": "Critical alarm triggered -> critical priority routed to ldx_manager (2h SLA)",
+          "context": {
+            "severity": "critical",
+            "eventType": "alarm.triggered"
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 0,
+            "result": {
+              "workOrderPriority": "critical",
+              "assignedRole": "ldx_manager",
+              "slaHours": 2
+            }
+          }
+        },
+        {
+          "caseId": "WO-CC-002",
+          "description": "High alarm triggered -> high priority routed to ldx_operator (4h SLA)",
+          "context": {
+            "severity": "high",
+            "eventType": "alarm.triggered"
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 1,
+            "result": {
+              "workOrderPriority": "high",
+              "assignedRole": "ldx_operator",
+              "slaHours": 4
+            }
+          }
+        },
+        {
+          "caseId": "LOT-MKT-001",
+          "description": "MKT quarantine hold event -> critical priority routed to ldx_manager (1h SLA)",
+          "context": {
+            "severity": "medium",
+            "eventType": "lot.held_mkt"
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 2,
+            "result": {
+              "workOrderPriority": "critical",
+              "assignedRole": "ldx_manager",
+              "slaHours": 1
+            }
+          }
+        },
+        {
+          "caseId": "WO-CC-003",
+          "description": "Low severity device offline fallback -> medium priority routed to ldx_operator (24h SLA)",
+          "context": {
+            "severity": "low",
+            "eventType": "device.offline"
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 3,
+            "result": {
+              "workOrderPriority": "medium",
+              "assignedRole": "ldx_operator",
+              "slaHours": 24
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tableKey": "coldchain_settlement_policy_v1",
+      "file": "coldchain_settlement_policy_v1.json",
+      "cases": [
+        {
+          "caseId": "CLM-CC-001",
+          "description": "Critical incident with frozen excursion > -12 C -> critical tier 85% auto-approved by ldx_manager",
+          "context": {
+            "severity": "critical",
+            "riskScore": 62,
+            "temperatureC": -8.5,
+            "amount": 12000000,
+            "slaOverdueMinutes": 25
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 0,
+            "result": {
+              "settlementTier": "critical",
+              "settlementRatePct": 85,
+              "approveClaim": true,
+              "assignedRole": "ldx_manager"
+            }
+          }
+        },
+        {
+          "caseId": "CLM-CC-002",
+          "description": "High risk score >= 75 even below -12 C -> critical tier 85% auto-approved by ldx_manager",
+          "context": {
+            "severity": "high",
+            "riskScore": 82,
+            "temperatureC": -15.0,
+            "amount": 9500000,
+            "slaOverdueMinutes": 45
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 1,
+            "result": {
+              "settlementTier": "critical",
+              "settlementRatePct": 85,
+              "approveClaim": true,
+              "assignedRole": "ldx_manager"
+            }
+          }
+        },
+        {
+          "caseId": "CLM-CC-003",
+          "description": "Frozen excursion > -12 C with claim amount >= 15M VND -> escalated tier 40% approved by ldx_manager",
+          "context": {
+            "severity": "medium",
+            "riskScore": 55,
+            "temperatureC": -9.2,
+            "amount": 18500000,
+            "slaOverdueMinutes": 15
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 2,
+            "result": {
+              "settlementTier": "escalated",
+              "settlementRatePct": 40,
+              "approveClaim": true,
+              "assignedRole": "ldx_manager"
+            }
+          }
+        },
+        {
+          "caseId": "CLM-CC-004",
+          "description": "Moderate risk score >= 40 without critical excursion -> escalated tier 40% manual review by ldx_operator",
+          "context": {
+            "severity": "medium",
+            "riskScore": 48,
+            "temperatureC": -14.5,
+            "amount": 6000000,
+            "slaOverdueMinutes": 10
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 3,
+            "result": {
+              "settlementTier": "escalated",
+              "settlementRatePct": 40,
+              "approveClaim": false,
+              "assignedRole": "ldx_operator"
+            }
+          }
+        },
+        {
+          "caseId": "CLM-CC-005",
+          "description": "Low-risk compliant cold-chain telemetry -> standard fallback 0% settlement routed to ldx_operator",
+          "context": {
+            "severity": "low",
+            "riskScore": 18,
+            "temperatureC": -18.2,
+            "amount": 2500000,
+            "slaOverdueMinutes": 0
+          },
+          "expected": {
+            "hitPolicy": "FIRST",
+            "matched": true,
+            "matchedRuleIndex": 4,
+            "result": {
+              "settlementTier": "standard",
+              "settlementRatePct": 0,
+              "approveClaim": false,
+              "assignedRole": "ldx_operator"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

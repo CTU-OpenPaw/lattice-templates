@@ -1,0 +1,20 @@
+{
+  "name": "@ctu-openpaw/lattice-templates",
+  "version": "0.4.2",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Official Apache-2.0 community templates, LatticeFlow v2 blueprints, n8n workflows, DMN tables, business packs, public forms, and Solution Bundle v3 starters for LatticeDX v0.4.2.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CTU-OpenPaw/lattice-templates.git"
+  },
+  "homepage": "https://ctu-openpaw.github.io/lattice-docs/",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-templates.mjs",
+    "check": "node --check scripts/validate-templates.mjs && node scripts/validate-templates.mjs"
+  }
+}

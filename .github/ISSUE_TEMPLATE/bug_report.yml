@@ -1,0 +1,67 @@
+# @file LatticeDX — Community Templates & Blueprints
+# @author CTU-OpenPaw
+# @copyright (C) 2026 CTU-OpenPaw
+# @license Apache-2.0
+# @see https://github.com/CTU-OpenPaw/lattice-templates
+# SPDX-License-Identifier: Apache-2.0
+name: Báo lỗi Template / Template Bug Report
+description: Báo cáo lỗi schema, import hoặc validation trong CTU-OpenPaw/lattice-templates / Report a template defect.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi cho **CTU-OpenPaw/lattice-templates**. Vui lòng **không** đính kèm token, `.env`, credential ID thật hoặc dữ liệu cá nhân.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Danh mục liên quan / Affected Category
+      options:
+        - "latticeflow-blueprints/"
+        - "n8n-workflows/"
+        - "dmn-tables/"
+        - "business-packs/"
+        - "public-forms/"
+        - "solution-bundles/"
+        - "scripts/validate-templates.mjs & CI"
+    validations:
+      required: true
+  - type: input
+    id: template_file
+    attributes:
+      label: Tệp bị ảnh hưởng / Affected Template File
+      placeholder: "solution-bundles/coldchain-starter-bundle.v3.json"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Phiên bản LatticeDX & Node.js / Environment
+      placeholder: "LatticeDX v0.4.2 | Node v24.15.0 | OS: Ubuntu 24.04 / Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Các bước tái hiện / Steps to Reproduce
+      placeholder: |
+        1. Chạy `npm run validate` hoặc import tệp vào LatticeDX Control Studio
+        2. Quan sát lỗi ...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Kết quả thực tế vs Mong đợi / Actual vs Expected Behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Xác nhận trước khi gửi / Pre-Submit Checklist
+      options:
+        - label: Tôi xác nhận báo cáo không chứa secret, token, credential ID thật hoặc PII.
+          required: true
+        - label: Tôi đã kiểm tra các issue hiện có trên `CTU-OpenPaw/lattice-templates`.
+          required: true

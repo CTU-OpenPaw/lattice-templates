@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "latticedx.app-builder-suite/v1",
+  "version": "0.4.2",
+  "license": "Apache-2.0",
+  "planEndpoint": "dxosAi:planBuiltApp",
+  "buildEndpoint": "dxosAi:buildBuiltApp",
+  "samplePrompts": [
+    "Tạo cổng ITSM hỗ trợ nội bộ quản lý tài sản IT và phiếu sự cố SLA"
+  ],
+  "spec": {
+    "appKey": "internal-itsm-suite",
+    "appName": "ITSM Hỗ trợ Nội bộ",
+    "creativeTheme": "industrial-cockpit",
+    "collections": [
+      {
+        "collectionName": "latticeCustomItAssets",
+        "collectionTitle": "Tài sản & Thiết bị IT",
+        "fields": [
+          {
+            "name": "assetTag",
+            "type": "string",
+            "title": "Mã tài sản",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": "Tên thiết bị",
+            "required": true
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "title": "Phân loại"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "title": "Trạng thái"
+          }
+        ]
+      },
+      {
+        "collectionName": "latticeCustomItTickets",
+        "collectionTitle": "Phiếu Yêu cầu ITSM",
+        "fields": [
+          {
+            "name": "ticketCode",
+            "type": "string",
+            "title": "Mã phiếu",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "title": "Tiêu đề sự cố",
+            "required": true
+          },
+          {
+            "name": "asset",
+            "type": "belongsTo",
+            "target": "latticeCustomItAssets",
+            "title": "Thiết bị liên quan"
+          },
+          {
+            "name": "priority",
+            "type": "string",
+            "title": "Độ ưu tiên"
+          },
+          {
+            "name": "slaHours",
+            "type": "integer",
+            "title": "Cam kết SLA (giờ)"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "title": "Trạng thái"
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "roleName": "ldx_itsm_agent",
+        "roleTitle": "Kỹ thuật viên ITSM"
+      }
+    ],
+    "portals": [
+      {
+        "portalSlug": "itsm-desk",
+        "pageTitle": "ITSM Hỗ trợ Nội bộ",
+        "roleName": "ldx_itsm_agent",
+        "collectionName": "latticeCustomItTickets",
+        "creativeTheme": "industrial-cockpit",
+        "blocks": [
+          {
+            "blockUse": "DxosPortalHeroBlockModel",
+            "title": "Bàn Hỗ trợ Kỹ thuật ITSM"
+          },
+          {
+            "blockUse": "DxosRecordWorkbenchBlockModel",
+            "title": "Hàng chờ Yêu cầu ITSM",
+            "collection": "latticeCustomItTickets"
+          },
+          {
+            "blockUse": "DxosBiChartBlockModel",
+            "title": "Phân bố Mức độ Ưu tiên",
+            "collection": "latticeCustomItTickets",
+            "chartType": "pie",
+            "groupBy": "priority",
+            "metricOp": "count"
+          }
+        ]
+      }
+    ]
+  }
+}

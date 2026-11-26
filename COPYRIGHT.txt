@@ -1,0 +1,28 @@
+================================================================================
+LatticeDX Community Templates & Blueprints — v0.4.2
+Copyright (C) 2026 CTU-OpenPaw (https://github.com/CTU-OpenPaw/lattice-templates)
+All original artifacts in this repository are licensed under Apache License 2.0.
+================================================================================
+
+Target Platform Compatibility:
+  LatticeDX v0.4.2 ("DX-OS Open-Core", pre-major 0.x release lock)
+  Core Repository: https://github.com/CTU-OpenPaw/lattice-dx
+  Documentation:   https://ctu-openpaw.github.io/lattice-docs/
+
+Template Categories Covered (Apache-2.0):
+  1. latticeflow-blueprints/ — Native LatticeFlow v2 DAG JSON blueprints
+  2. n8n-workflows/          — Sanitized stock n8n 2.48.1 integration workflows
+  3. dmn-tables/             — Visual DMN decision tables & evaluation cases
+  4. business-packs/         — Domain Business Packs, manifests & App Builder suites
+  5. public-forms/           — Zero-PII public intake form definitions
+  6. solution-bundles/       — GitOps Solution Bundle v3 starter packages
+
+Validation Tooling:
+  - scripts/validate-templates.mjs (zero external npm dependencies; Node.js 24 stdlib)
+  - .github/workflows/validate.yml (automated CI verification on push & PR)
+
+OSS Purity & Safety Guarantees:
+  - 100% Pure-OSI Apache-2.0 repository (zero non-OSI / Business Source code)
+  - Zero exported credential IDs, API keys, tokens, private keys, or real PII
+  - Strict pre-major 0.4.2 version lock across manifests and bundle metadata
+  - Respects NocoBase 2.2.50 external OCI boundary & Clause 5.2 attribution

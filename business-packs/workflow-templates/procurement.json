@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "latticedx.workflow-template/v1",
+  "version": "0.4.2",
+  "license": "Apache-2.0",
+  "installEndpoint": "dxosStudio:installWorkflow",
+  "key": "procurement",
+  "title": "UC1 — Mua sắm & Yêu cầu nội bộ (Poka-yoke)",
+  "collection": "latticeRequests",
+  "description": "Nhân viên gửi yêu cầu → Quản lý duyệt (tách người duyệt/người gửi) → Chuyên trách thực hiện → Hoàn thành.",
+  "requiredBindings": [
+    {
+      "field": "reviewerEmployeeId",
+      "label": "Quản lý duyệt",
+      "allowedRoles": [
+        "ldx_manager",
+        "ldx_admin"
+      ]
+    },
+    {
+      "field": "assigneeEmployeeId",
+      "label": "Người thực hiện",
+      "allowedRoles": [
+        "ldx_warehouse",
+        "ldx_employee",
+        "ldx_dispatcher",
+        "ldx_admin"
+      ]
+    }
+  ],
+  "sampleInstallPayload": {
+    "templateKey": "procurement",
+    "organizationId": "org-example",
+    "reviewerEmployeeId": "101",
+    "assigneeEmployeeId": "102"
+  },
+  "generatedTemplate": {
+    "workflow": {
+      "title": "DX-OS — UC1 Yêu cầu — org-example",
+      "type": "collection",
+      "enabled": false,
+      "sync": false,
+      "options": {
+        "dxosTemplateKey": "procurement",
+        "dxosOrganizationId": "org-example"
+      },
+      "config": {
+        "collection": "latticeRequests",
+        "mode": 1,
+        "condition": {
+          "organizationId": "org-example"
+        }
+      }
+    },
+    "nodes": [
+      {
+        "key": "requester",
+        "type": "query",
+        "title": "Kiểm tra requester",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "{{$context.data.requesterId}}",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "key": "reviewer",
+        "type": "query",
+        "title": "Kiểm tra reviewer",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "101",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              },
+              "user.roles.name": {
+                "$in": [
+                  "ldx_manager",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "requester"
+      },
+      {
+        "key": "separation",
+        "type": "condition",
+        "title": "Tách người gửi và người duyệt",
+        "config": {
+          "rejectOnFalse": true,
+          "calculation": {
+            "calculator": "notEqual",
+            "operands": [
+              "{{$jobsMapByNodeKey.reviewer.userId}}",
+              "{{$jobsMapByNodeKey.requester.userId}}"
+            ]
+          }
+        },
+        "upstreamKey": "reviewer"
+      },
+      {
+        "key": "submitted",
+        "type": "update",
+        "title": "Cập nhật submitted",
+        "config": {
+          "collection": "latticeRequests",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "draft"
+            },
+            "values": {
+              "status": "submitted"
+            }
+          }
+        },
+        "upstreamKey": "separation"
+      },
+      {
+        "key": "review",
+        "type": "manual",
+        "title": "Duyệt yêu cầu",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.reviewer.userId}}"
+          ],
+          "forms": {
+            "review": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "approve",
+                  "title": "Duyệt",
+                  "status": 1,
+                  "values": {
+                    "decision": "approved"
+                  }
+                },
+                {
+                  "key": "reject",
+                  "title": "Từ chối",
+                  "status": 1,
+                  "values": {
+                    "decision": "rejected"
+                  }
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Duyệt yêu cầu",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeRequests",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin yêu cầu"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "description": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.description",
+                                      "x-read-pretty": true
+                                    },
+                                    "category": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.category",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "review",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Duyệt yêu cầu"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "review": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "approve": {
+                                          "type": "void",
+                                          "title": "Duyệt",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {
+                                                "decision": "approved"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "reject": {
+                                          "type": "void",
+                                          "title": "Từ chối",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "default",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {
+                                                "decision": "rejected"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "submitted"
+      },
+      {
+        "key": "reviewerCurrent",
+        "type": "query",
+        "title": "Kiểm tra reviewerCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "101",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.reviewer.userId}}",
+              "user.roles.name": {
+                "$in": [
+                  "ldx_manager",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "review"
+      },
+      {
+        "key": "approved",
+        "type": "condition",
+        "title": "Kết quả phê duyệt",
+        "config": {
+          "rejectOnFalse": false,
+          "calculation": {
+            "calculator": "equal",
+            "operands": [
+              "{{$jobsMapByNodeKey.review.review.decision}}",
+              "approved"
+            ]
+          }
+        },
+        "upstreamKey": "reviewerCurrent"
+      },
+      {
+        "key": "assignee",
+        "type": "query",
+        "title": "Kiểm tra assignee",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "102",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              }
+            }
+          }
+        },
+        "upstreamKey": "approved"
+      },
+      {
+        "key": "assigned",
+        "type": "update",
+        "title": "Cập nhật assigned",
+        "config": {
+          "collection": "latticeRequests",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "submitted"
+            },
+            "values": {
+              "status": "assigned",
+              "assigneeId": "{{$jobsMapByNodeKey.assignee.id}}"
+            }
+          }
+        },
+        "upstreamKey": "assignee"
+      },
+      {
+        "key": "work",
+        "type": "manual",
+        "title": "Thực hiện công việc",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.assignee.userId}}"
+          ],
+          "forms": {
+            "work": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "complete",
+                  "title": "Hoàn thành",
+                  "status": 1,
+                  "values": {}
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Thực hiện công việc",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeRequests",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin yêu cầu"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "description": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.description",
+                                      "x-read-pretty": true
+                                    },
+                                    "category": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeRequests.category",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "work",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thực hiện công việc"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "work": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "complete": {
+                                          "type": "void",
+                                          "title": "Hoàn thành",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {}
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "assigned"
+      },
+      {
+        "key": "assigneeCurrent",
+        "type": "query",
+        "title": "Kiểm tra assigneeCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "102",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.assignee.userId}}"
+            }
+          }
+        },
+        "upstreamKey": "work"
+      },
+      {
+        "key": "markCompleted",
+        "type": "update",
+        "title": "Cập nhật markCompleted",
+        "config": {
+          "collection": "latticeRequests",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "assigned"
+            },
+            "values": {
+              "status": "completed"
+            }
+          }
+        },
+        "upstreamKey": "assigneeCurrent"
+      },
+      {
+        "key": "markRejected",
+        "type": "update",
+        "title": "Cập nhật từ chối",
+        "config": {
+          "collection": "latticeRequests",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "submitted"
+            },
+            "values": {
+              "status": "rejected"
+            }
+          }
+        },
+        "upstreamKey": "approved",
+        "branchIndex": 0
+      },
+      {
+        "key": "endRejected",
+        "type": "end",
+        "title": "Kết thúc nhánh từ chối",
+        "config": {
+          "endStatus": 1
+        },
+        "upstreamKey": "markRejected"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+LatticeDX Community Templates & Blueprints (CTU-OpenPaw/lattice-templates)
+Copyright 2026 CTU-OpenPaw
+
+This product includes software and template artifacts developed by CTU-OpenPaw
+(https://github.com/CTU-OpenPaw/lattice-templates) for LatticeDX v0.4.2
+(https://github.com/CTU-OpenPaw/lattice-dx).
+
+================================================================================
+1. First-Party Template & Script Content (Apache-2.0)
+================================================================================
+All original template JSON artifacts, Solution Bundle v3 definitions, DMN tables,
+public form templates, workflow blueprints, validation scripts, GitHub Actions
+workflows, and bilingual documentation under:
+  - latticeflow-blueprints/
+  - n8n-workflows/
+  - dmn-tables/
+  - business-packs/
+  - public-forms/
+  - solution-bundles/
+  - scripts/
+  - .github/
+are licensed under the Apache License, Version 2.0 (see root LICENSE).
+
+================================================================================
+2. Pure-OSI Repository Boundary & External Runtime Attribution
+================================================================================
+100% of this repository consists of OSI-approved Apache-2.0 first-party artifacts
+with ZERO external npm dependencies, ZERO upstream/nocobase source code, ZERO
+.gitmodules, ZERO non-OSI / Business Source code, and ZERO secrets or real PII.
+
+External Target Runtimes (loaded/operated strictly outside this repository):
+- LatticeDX Core Platform v0.4.2 (Apache-2.0, https://github.com/CTU-OpenPaw/lattice-dx)
+- NocoBase Host Runtime 2.2.50 (external OCI container in LatticeDX; Clause 5.2
+  UI attribution "Powered by NocoBase", "v2.2.50", "https://www.nocobase.com",
+  "License settings" is preserved by the core platform)
+- n8n 2.48.1 (optional standalone external integration container under Sustainable
+  Use License — workflow JSON definitions in n8n-workflows/ are original
+  Apache-2.0 configuration templates authored and sanitized by CTU-OpenPaw; n8n
+  software itself is not bundled or redistributed in this repository)

@@ -1,0 +1,1301 @@
+{
+  "schemaVersion": "latticedx.workflow-template/v1",
+  "version": "0.4.2",
+  "license": "Apache-2.0",
+  "installEndpoint": "dxosStudio:installWorkflow",
+  "key": "logistics-5step",
+  "title": "Logistics liên phòng ban 5 bước (Đơn vận chuyển)",
+  "collection": "latticeOrders",
+  "description": "Kinh doanh tạo đơn → Quản lý duyệt → Kho chuẩn bị hàng → Điều phối giao xe → Tài xế xác nhận hoàn tất (cập nhật assigneeId từng chặng).",
+  "requiredBindings": [
+    {
+      "field": "managerEmployeeId",
+      "label": "Quản lý phê duyệt",
+      "allowedRoles": [
+        "ldx_manager",
+        "ldx_admin"
+      ]
+    },
+    {
+      "field": "warehouseEmployeeId",
+      "label": "Thủ kho chuẩn bị",
+      "allowedRoles": [
+        "ldx_warehouse",
+        "ldx_admin"
+      ]
+    },
+    {
+      "field": "dispatcherEmployeeId",
+      "label": "Điều phối vận chuyển",
+      "allowedRoles": [
+        "ldx_dispatcher",
+        "ldx_admin"
+      ]
+    },
+    {
+      "field": "driverEmployeeId",
+      "label": "Tài xế giao hàng",
+      "allowedRoles": [
+        "ldx_driver",
+        "ldx_admin"
+      ]
+    }
+  ],
+  "sampleInstallPayload": {
+    "templateKey": "logistics-5step",
+    "organizationId": "org-example",
+    "managerEmployeeId": "101",
+    "warehouseEmployeeId": "102",
+    "dispatcherEmployeeId": "103",
+    "driverEmployeeId": "104"
+  },
+  "generatedTemplate": {
+    "workflow": {
+      "title": "DX-OS — Logistics 5 bước — org-example",
+      "type": "collection",
+      "enabled": false,
+      "sync": false,
+      "options": {
+        "dxosTemplateKey": "logistics-5step",
+        "dxosOrganizationId": "org-example"
+      },
+      "config": {
+        "collection": "latticeOrders",
+        "mode": 1,
+        "condition": {
+          "organizationId": "org-example"
+        }
+      }
+    },
+    "nodes": [
+      {
+        "key": "requester",
+        "type": "query",
+        "title": "Kiểm tra requester",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "{{$context.data.requesterId}}",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "key": "manager",
+        "type": "query",
+        "title": "Kiểm tra manager",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "101",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              },
+              "user.roles.name": {
+                "$in": [
+                  "ldx_manager",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "requester"
+      },
+      {
+        "key": "separation",
+        "type": "condition",
+        "title": "Tách người tạo và quản lý duyệt",
+        "config": {
+          "rejectOnFalse": true,
+          "calculation": {
+            "calculator": "notEqual",
+            "operands": [
+              "{{$jobsMapByNodeKey.manager.userId}}",
+              "{{$jobsMapByNodeKey.requester.userId}}"
+            ]
+          }
+        },
+        "upstreamKey": "manager"
+      },
+      {
+        "key": "markSubmitted",
+        "type": "update",
+        "title": "Cập nhật markSubmitted",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "draft"
+            },
+            "values": {
+              "status": "submitted"
+            }
+          }
+        },
+        "upstreamKey": "separation"
+      },
+      {
+        "key": "review",
+        "type": "manual",
+        "title": "Bước 2 — Quản lý duyệt đơn",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.manager.userId}}"
+          ],
+          "forms": {
+            "review": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "approve",
+                  "title": "Duyệt đơn",
+                  "status": 1,
+                  "values": {
+                    "decision": "approved"
+                  }
+                },
+                {
+                  "key": "reject",
+                  "title": "Từ chối",
+                  "status": 1,
+                  "values": {
+                    "decision": "rejected"
+                  }
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Bước 2 — Quản lý duyệt đơn",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeOrders",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin đơn vận chuyển"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "customer": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.customer",
+                                      "x-read-pretty": true
+                                    },
+                                    "origin": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.origin",
+                                      "x-read-pretty": true
+                                    },
+                                    "destination": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.destination",
+                                      "x-read-pretty": true
+                                    },
+                                    "quantity": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.quantity",
+                                      "x-read-pretty": true
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.status",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "review",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Bước 2 — Quản lý duyệt đơn"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "review": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "approve": {
+                                          "type": "void",
+                                          "title": "Duyệt đơn",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {
+                                                "decision": "approved"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "reject": {
+                                          "type": "void",
+                                          "title": "Từ chối",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "default",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {
+                                                "decision": "rejected"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "markSubmitted"
+      },
+      {
+        "key": "managerCurrent",
+        "type": "query",
+        "title": "Kiểm tra managerCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "101",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.manager.userId}}",
+              "user.roles.name": {
+                "$in": [
+                  "ldx_manager",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "review"
+      },
+      {
+        "key": "approved",
+        "type": "condition",
+        "title": "Kết quả phê duyệt",
+        "config": {
+          "rejectOnFalse": false,
+          "calculation": {
+            "calculator": "equal",
+            "operands": [
+              "{{$jobsMapByNodeKey.review.review.decision}}",
+              "approved"
+            ]
+          }
+        },
+        "upstreamKey": "managerCurrent"
+      },
+      {
+        "key": "warehouse",
+        "type": "query",
+        "title": "Kiểm tra warehouse",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "102",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              },
+              "user.roles.name": {
+                "$in": [
+                  "ldx_warehouse",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "approved"
+      },
+      {
+        "key": "assignWarehouse",
+        "type": "update",
+        "title": "Cập nhật assignWarehouse",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "submitted"
+            },
+            "values": {
+              "status": "preparing",
+              "assigneeId": "{{$jobsMapByNodeKey.warehouse.id}}"
+            }
+          }
+        },
+        "upstreamKey": "warehouse"
+      },
+      {
+        "key": "prepareWarehouse",
+        "type": "manual",
+        "title": "Bước 3 — Kho chuẩn bị hàng",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.warehouse.userId}}"
+          ],
+          "forms": {
+            "prepareWarehouse": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "prepared",
+                  "title": "Xác nhận đủ hàng",
+                  "status": 1,
+                  "values": {}
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Bước 3 — Kho chuẩn bị hàng",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeOrders",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin đơn vận chuyển"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "customer": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.customer",
+                                      "x-read-pretty": true
+                                    },
+                                    "origin": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.origin",
+                                      "x-read-pretty": true
+                                    },
+                                    "destination": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.destination",
+                                      "x-read-pretty": true
+                                    },
+                                    "quantity": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.quantity",
+                                      "x-read-pretty": true
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.status",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "prepareWarehouse",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Bước 3 — Kho chuẩn bị hàng"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "prepareWarehouse": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "prepared": {
+                                          "type": "void",
+                                          "title": "Xác nhận đủ hàng",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {}
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "assignWarehouse"
+      },
+      {
+        "key": "warehouseCurrent",
+        "type": "query",
+        "title": "Kiểm tra warehouseCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "102",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.warehouse.userId}}",
+              "user.roles.name": {
+                "$in": [
+                  "ldx_warehouse",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "prepareWarehouse"
+      },
+      {
+        "key": "dispatcher",
+        "type": "query",
+        "title": "Kiểm tra dispatcher",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "103",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              },
+              "user.roles.name": {
+                "$in": [
+                  "ldx_dispatcher",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "warehouseCurrent"
+      },
+      {
+        "key": "assignDispatcher",
+        "type": "update",
+        "title": "Cập nhật assignDispatcher",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "preparing"
+            },
+            "values": {
+              "status": "ready_for_dispatch",
+              "assigneeId": "{{$jobsMapByNodeKey.dispatcher.id}}"
+            }
+          }
+        },
+        "upstreamKey": "dispatcher"
+      },
+      {
+        "key": "dispatchOrder",
+        "type": "manual",
+        "title": "Bước 4 — Điều phối xe & tuyến",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.dispatcher.userId}}"
+          ],
+          "forms": {
+            "dispatchOrder": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "dispatched",
+                  "title": "Giao chuyến xe",
+                  "status": 1,
+                  "values": {}
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Bước 4 — Điều phối xe & tuyến",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeOrders",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin đơn vận chuyển"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "customer": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.customer",
+                                      "x-read-pretty": true
+                                    },
+                                    "origin": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.origin",
+                                      "x-read-pretty": true
+                                    },
+                                    "destination": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.destination",
+                                      "x-read-pretty": true
+                                    },
+                                    "quantity": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.quantity",
+                                      "x-read-pretty": true
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.status",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "dispatchOrder",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Bước 4 — Điều phối xe & tuyến"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "dispatchOrder": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "vehicleNote": {
+                                      "type": "string",
+                                      "title": "Biển số xe / Ghi chú điều phối",
+                                      "required": true,
+                                      "x-decorator": "FormItem",
+                                      "x-component": "Input.TextArea",
+                                      "x-component-props": {
+                                        "maxLength": 255
+                                      }
+                                    },
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "dispatched": {
+                                          "type": "void",
+                                          "title": "Giao chuyến xe",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {}
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "assignDispatcher"
+      },
+      {
+        "key": "dispatcherCurrent",
+        "type": "query",
+        "title": "Kiểm tra dispatcherCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "103",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.dispatcher.userId}}",
+              "user.roles.name": {
+                "$in": [
+                  "ldx_dispatcher",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "dispatchOrder"
+      },
+      {
+        "key": "driver",
+        "type": "query",
+        "title": "Kiểm tra driver",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "104",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": {
+                "$ne": null
+              },
+              "user.roles.name": {
+                "$in": [
+                  "ldx_driver",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "dispatcherCurrent"
+      },
+      {
+        "key": "assignDriver",
+        "type": "update",
+        "title": "Cập nhật assignDriver",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "ready_for_dispatch"
+            },
+            "values": {
+              "status": "in_transit",
+              "assigneeId": "{{$jobsMapByNodeKey.driver.id}}",
+              "decisionReason": "{{$jobsMapByNodeKey.dispatchOrder.dispatchOrder.vehicleNote}}"
+            }
+          }
+        },
+        "upstreamKey": "driver"
+      },
+      {
+        "key": "driverDeliver",
+        "type": "manual",
+        "title": "Bước 5 — Tài xế xác nhận giao hàng",
+        "config": {
+          "mode": 0,
+          "assignees": [
+            "{{$jobsMapByNodeKey.driver.userId}}"
+          ],
+          "forms": {
+            "driverDeliver": {
+              "type": "custom",
+              "actions": [
+                {
+                  "key": "delivered",
+                  "title": "Hoàn thành giao nhận",
+                  "status": 1,
+                  "values": {}
+                }
+              ]
+            }
+          },
+          "schema": {
+            "tab1": {
+              "type": "void",
+              "title": "Bước 5 — Tài xế xác nhận giao hàng",
+              "x-component": "Tabs.TabPane",
+              "x-designer": "Tabs.Designer",
+              "properties": {
+                "grid": {
+                  "type": "void",
+                  "x-component": "Grid",
+                  "x-initializer": "workflowManual:popup:configureUserInterface:addBlock",
+                  "properties": {
+                    "detailRow": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "details": {
+                              "type": "void",
+                              "x-decorator": "DetailsBlockProvider",
+                              "x-decorator-props": {
+                                "collection": "latticeOrders",
+                                "dataPath": "$context.data"
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Thông tin đơn vận chuyển"
+                              },
+                              "x-settings": "blockSettings:singleDataDetails",
+                              "properties": {
+                                "form": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useDetailsBlockProps",
+                                  "x-read-pretty": true,
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.code",
+                                      "x-read-pretty": true
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.name",
+                                      "x-read-pretty": true
+                                    },
+                                    "customer": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.customer",
+                                      "x-read-pretty": true
+                                    },
+                                    "origin": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.origin",
+                                      "x-read-pretty": true
+                                    },
+                                    "destination": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.destination",
+                                      "x-read-pretty": true
+                                    },
+                                    "quantity": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.quantity",
+                                      "x-read-pretty": true
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "x-component": "CollectionField",
+                                      "x-decorator": "FormItem",
+                                      "x-collection-field": "latticeOrders.status",
+                                      "x-read-pretty": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "row": {
+                      "type": "void",
+                      "x-component": "Grid.Row",
+                      "properties": {
+                        "column": {
+                          "type": "void",
+                          "x-component": "Grid.Col",
+                          "properties": {
+                            "formBlock": {
+                              "type": "void",
+                              "x-decorator": "CustomFormBlockProvider",
+                              "x-decorator-props": {
+                                "collection": {
+                                  "name": "driverDeliver",
+                                  "fields": []
+                                }
+                              },
+                              "x-component": "CardItem",
+                              "x-component-props": {
+                                "title": "Bước 5 — Tài xế xác nhận giao hàng"
+                              },
+                              "x-designer": "SimpleDesigner",
+                              "x-designer-props": {
+                                "type": "customForm"
+                              },
+                              "properties": {
+                                "driverDeliver": {
+                                  "type": "void",
+                                  "x-component": "FormV2",
+                                  "x-use-component-props": "useFormBlockProps",
+                                  "properties": {
+                                    "deliveryNote": {
+                                      "type": "string",
+                                      "title": "Biên bản / Ghi chú giao hàng",
+                                      "required": true,
+                                      "x-decorator": "FormItem",
+                                      "x-component": "Input.TextArea",
+                                      "x-component-props": {
+                                        "maxLength": 255
+                                      }
+                                    },
+                                    "actions": {
+                                      "type": "void",
+                                      "x-decorator": "ActionBarProvider",
+                                      "x-component": "ActionBar",
+                                      "x-component-props": {
+                                        "layout": "one-column"
+                                      },
+                                      "x-initializer": "workflowManual:form:configureActions",
+                                      "properties": {
+                                        "delivered": {
+                                          "type": "void",
+                                          "title": "Hoàn thành giao nhận",
+                                          "x-component": "Action",
+                                          "x-decorator": "ManualActionStatusProvider",
+                                          "x-decorator-props": {
+                                            "value": 1
+                                          },
+                                          "x-component-props": {
+                                            "type": "primary",
+                                            "useAction": "{{ useSubmit }}"
+                                          },
+                                          "x-designer": "ManualActionDesigner",
+                                          "x-action-settings": {
+                                            "assignedValues": {
+                                              "values": {}
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "upstreamKey": "assignDriver"
+      },
+      {
+        "key": "driverCurrent",
+        "type": "query",
+        "title": "Kiểm tra driverCurrent",
+        "config": {
+          "collection": "latticeEmployees",
+          "multiple": false,
+          "failOnEmpty": true,
+          "params": {
+            "filter": {
+              "id": "104",
+              "organizationId": "org-example",
+              "active": true,
+              "userId": "{{$jobsMapByNodeKey.driver.userId}}",
+              "user.roles.name": {
+                "$in": [
+                  "ldx_driver",
+                  "ldx_admin"
+                ]
+              }
+            }
+          }
+        },
+        "upstreamKey": "driverDeliver"
+      },
+      {
+        "key": "markCompleted",
+        "type": "update",
+        "title": "Cập nhật markCompleted",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "in_transit"
+            },
+            "values": {
+              "status": "completed",
+              "decisionReason": "{{$jobsMapByNodeKey.driverDeliver.driverDeliver.deliveryNote}}"
+            }
+          }
+        },
+        "upstreamKey": "driverCurrent"
+      },
+      {
+        "key": "markRejected",
+        "type": "update",
+        "title": "Cập nhật từ chối",
+        "config": {
+          "collection": "latticeOrders",
+          "params": {
+            "individualHooks": true,
+            "filter": {
+              "id": "{{$context.data.id}}",
+              "organizationId": "org-example",
+              "status": "submitted"
+            },
+            "values": {
+              "status": "rejected"
+            }
+          }
+        },
+        "upstreamKey": "approved",
+        "branchIndex": 0
+      },
+      {
+        "key": "endRejected",
+        "type": "end",
+        "title": "Kết thúc nhánh từ chối",
+        "config": {
+          "endStatus": 1
+        },
+        "upstreamKey": "markRejected"
+      }
+    ]
+  }
+}

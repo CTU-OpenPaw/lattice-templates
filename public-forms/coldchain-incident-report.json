@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "latticedx.public-form/v1",
+  "platformVersion": "0.4.2",
+  "license": "Apache-2.0",
+  "slug": "coldchain-incident-report",
+  "title": "Cold-Chain Temperature & Incident Report",
+  "description": "Zero-PII public incident report form for cold-chain excursions, dock delays, and sensor faults.",
+  "targetCollection": "latticeIncidentCases",
+  "allowedFieldsJson": [
+    {
+      "name": "title",
+      "label": "Incident Title",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Reefer door seal alert at Dock 02"
+    },
+    {
+      "name": "summary",
+      "label": "Current Situation Summary",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Summarize observed chamber temperature, lot impact, and containment steps."
+    },
+    {
+      "name": "severity",
+      "label": "Severity",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "title",
+      "label": "Incident Title",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Reefer door seal alert at Dock 02"
+    },
+    {
+      "name": "summary",
+      "label": "Current Situation Summary",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Summarize observed chamber temperature, lot impact, and containment steps."
+    },
+    {
+      "name": "severity",
+      "label": "Severity",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  ],
+  "defaultValuesJson": {
+    "category": "coldchain_excursion",
+    "severity": "medium"
+  },
+  "honeypotField": "_hp_website",
+  "rateLimitPerMinute": 20,
+  "rateLimitPerMin": 20,
+  "requireAccessToken": false,
+  "workflowRuleKey": "auto_cmms_on_coldchain_fault",
+  "active": true,
+  "isActive": true
+}

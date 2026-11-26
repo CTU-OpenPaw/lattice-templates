@@ -1,0 +1,64 @@
+{
+  "tableKey": "cold_chain_approval_v1",
+  "name": "Ma trận Phê duyệt Chuỗi lạnh & Vượt ngưỡng MKT",
+  "description": "Đánh giá tổng giá trị đơn hàng chuỗi lạnh (triệu VND) và nhiệt độ đỉnh MKT để xác định cấp phê duyệt và SLA xử lý.",
+  "hitPolicy": "FIRST",
+  "inputsJson": [
+    {
+      "name": "totalAmountM",
+      "type": "number"
+    },
+    {
+      "name": "maxTempC",
+      "type": "number"
+    }
+  ],
+  "outputsJson": [
+    {
+      "name": "approvalTier",
+      "type": "string"
+    },
+    {
+      "name": "slaMinutes",
+      "type": "number"
+    }
+  ],
+  "rulesJson": [
+    {
+      "when": {
+        "maxTempC": {
+          "op": "gt",
+          "value": 8
+        }
+      },
+      "then": {
+        "approvalTier": "quality_hold_director",
+        "slaMinutes": 15
+      }
+    },
+    {
+      "when": {
+        "totalAmountM": {
+          "op": "gt",
+          "value": 500
+        }
+      },
+      "then": {
+        "approvalTier": "director_approval",
+        "slaMinutes": 45
+      }
+    },
+    {
+      "when": {
+        "totalAmountM": "*",
+        "maxTempC": "*"
+      },
+      "then": {
+        "approvalTier": "manager_approval",
+        "slaMinutes": 120
+      }
+    }
+  ],
+  "version": 1,
+  "platformVersion": "0.4.2"
+}

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "latticedx.public-form/v1",
+  "platformVersion": "0.4.2",
+  "license": "Apache-2.0",
+  "slug": "partner-intake",
+  "title": "Partner & Supplier Intake Request",
+  "description": "Zero-PII public intake form for cold-chain logistics partners and vendor onboarding requests.",
+  "targetCollection": "latticeRequests",
+  "allowedFieldsJson": [
+    {
+      "name": "subject",
+      "label": "Request Subject",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Cold-chain carrier onboarding — Region South"
+    },
+    {
+      "name": "description",
+      "label": "Detailed Description",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Describe fleet capacity, temperature bands, and operating lanes."
+    },
+    {
+      "name": "requesterEmail",
+      "label": "Business Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "ops@partner.example.com"
+    },
+    {
+      "name": "priority",
+      "label": "Priority",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "subject",
+      "label": "Request Subject",
+      "type": "string",
+      "required": true,
+      "maxLength": 180,
+      "placeholder": "e.g. Cold-chain carrier onboarding — Region South"
+    },
+    {
+      "name": "description",
+      "label": "Detailed Description",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Describe fleet capacity, temperature bands, and operating lanes."
+    },
+    {
+      "name": "requesterEmail",
+      "label": "Business Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "ops@partner.example.com"
+    },
+    {
+      "name": "priority",
+      "label": "Priority",
+      "type": "select",
+      "required": false,
+      "maxLength": 32,
+      "options": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ]
+    }
+  ],
+  "defaultValuesJson": {
+    "requestType": "partner_intake",
+    "priority": "normal"
+  },
+  "honeypotField": "_hp_website",
+  "rateLimitPerMinute": 20,
+  "rateLimitPerMin": 20,
+  "requireAccessToken": false,
+  "workflowRuleKey": "auto_procurement_hitl_approval",
+  "active": true,
+  "isActive": true
+}

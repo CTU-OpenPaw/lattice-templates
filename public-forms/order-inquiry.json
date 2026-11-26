@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "latticedx.public-form/v1",
+  "platformVersion": "0.4.2",
+  "license": "Apache-2.0",
+  "slug": "order-inquiry",
+  "title": "Cold-Chain Order & Dispatch Inquiry",
+  "description": "Zero-PII public order inquiry form for shipment scheduling and cold-chain handling instructions.",
+  "targetCollection": "latticeOrders",
+  "allowedFieldsJson": [
+    {
+      "name": "customerName",
+      "label": "Organization / Customer Name",
+      "type": "string",
+      "required": true,
+      "maxLength": 160,
+      "placeholder": "e.g. Mekong Pharma Distribution"
+    },
+    {
+      "name": "customerEmail",
+      "label": "Business Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "logistics@customer.example.com"
+    },
+    {
+      "name": "note",
+      "label": "Order & Cold-Chain Handling Note",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Specify target temperature band (e.g. 2-8 C), dock window, and pallet count."
+    }
+  ],
+  "fields": [
+    {
+      "name": "customerName",
+      "label": "Organization / Customer Name",
+      "type": "string",
+      "required": true,
+      "maxLength": 160,
+      "placeholder": "e.g. Mekong Pharma Distribution"
+    },
+    {
+      "name": "customerEmail",
+      "label": "Business Contact Email",
+      "type": "email",
+      "required": false,
+      "maxLength": 160,
+      "placeholder": "logistics@customer.example.com"
+    },
+    {
+      "name": "note",
+      "label": "Order & Cold-Chain Handling Note",
+      "type": "text",
+      "required": false,
+      "maxLength": 2000,
+      "placeholder": "Specify target temperature band (e.g. 2-8 C), dock window, and pallet count."
+    }
+  ],
+  "defaultValuesJson": {
+    "sourceChannel": "public_form"
+  },
+  "honeypotField": "_hp_website",
+  "rateLimitPerMinute": 20,
+  "rateLimitPerMin": 20,
+  "requireAccessToken": false,
+  "workflowRuleKey": null,
+  "active": true,
+  "isActive": true
+}

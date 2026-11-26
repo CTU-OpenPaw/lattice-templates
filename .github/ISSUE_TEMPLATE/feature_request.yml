@@ -1,0 +1,39 @@
+# @file LatticeDX — Community Templates & Blueprints
+# @author CTU-OpenPaw
+# @copyright (C) 2026 CTU-OpenPaw
+# @license Apache-2.0
+# @see https://github.com/CTU-OpenPaw/lattice-templates
+# SPDX-License-Identifier: Apache-2.0
+name: Đề xuất Template mới / Template Request
+description: Đề xuất blueprint, workflow, bảng DMN, business pack, public form hoặc solution bundle mới / Propose a new community template.
+title: "[Template]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Danh mục Template / Template Category
+      options:
+        - "latticeflow-blueprints/"
+        - "n8n-workflows/"
+        - "dmn-tables/"
+        - "business-packs/"
+        - "public-forms/"
+        - "solution-bundles/"
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Bài toán nghiệp vụ / Enterprise Use Case
+      description: Mô tả quy trình, module LatticeDX liên quan và dữ liệu đầu vào/đầu ra dự kiến.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Tương thích & Chính sách OSS / Compatibility & Pure-OSI Check
+      description: Xác nhận tương thích LatticeDX v0.4.2, giấy phép Apache-2.0 và không chứa secret/PII hoặc thành phần phi-OSI.
+      placeholder: "Tương thích LatticeDX v0.4.2, Apache-2.0, zero secrets/PII."
+    validations:
+      required: false

@@ -1,0 +1,315 @@
+{
+  "blueprintKey": "auto_coldchain_partner_settlement",
+  "ruleKey": "auto_coldchain_partner_settlement",
+  "name": "Đối soát Bồi thường Đối tác Chuỗi lạnh & n8n 2 chiều (LatticeFlow v2)",
+  "description": "Đánh giá bảng DMN coldchain_settlement_policy_v1, tạo hồ sơ bồi thường trong latticeCustomPartnerClaims và điều phối luồng n8n 26 nút hỗ trợ callback 2 chiều.",
+  "category": "cold-chain",
+  "triggerEventType": "coldchain.settlement_requested,lot.held_mkt",
+  "dmnTableKey": "coldchain_settlement_policy_v1",
+  "cooldownSec": 0,
+  "maxDepth": 8,
+  "active": true,
+  "sampleEvent": {
+    "type": "coldchain.settlement_requested",
+    "source": "dxos-studio:coldchain",
+    "subject": "LOT-VAC-2026-09",
+    "data": {
+      "partnerCode": "vnpost-cold",
+      "partnerEmail": "claims@vnpost-cold.example.com",
+      "lotCode": "LOT-VAC-2026-09",
+      "assetId": 1,
+      "sourceCollection": "latticeIncidentCases",
+      "sourceRecordId": 42,
+      "severity": "critical",
+      "riskScore": 82,
+      "temperatureC": -8.5,
+      "amount": 125000000,
+      "slaOverdueMinutes": 45,
+      "items": [
+        {
+          "sku": "LOT-A1",
+          "qty": 40,
+          "value": 75000000
+        },
+        {
+          "sku": "LOT-B2",
+          "qty": 25,
+          "value": 50000000
+        }
+      ]
+    }
+  },
+  "graphJson": {
+    "version": 2,
+    "nodes": [
+      {
+        "id": "trig_settlement",
+        "type": "trigger.event",
+        "label": "Kích hoạt Đối soát / Giữ lô MKT",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "config": {
+          "eventType": "coldchain.settlement_requested,lot.held_mkt",
+          "filterJson": null
+        }
+      },
+      {
+        "id": "dmn_settlement",
+        "type": "logic.dmn",
+        "label": "Đánh giá Chính sách Bồi thường (DMN)",
+        "position": {
+          "x": 340,
+          "y": 220
+        },
+        "config": {
+          "tableKey": "coldchain_settlement_policy_v1",
+          "facts": {}
+        }
+      },
+      {
+        "id": "if_claim_required",
+        "type": "control.if",
+        "label": "Cần lập Hồ sơ Bồi thường?",
+        "position": {
+          "x": 620,
+          "y": 220
+        },
+        "config": {
+          "condition": {
+            "field": "dmn.approveClaim",
+            "op": "eq",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "compute_settlement_amount",
+        "type": "logic.transform",
+        "label": "Chuẩn hóa & Tính Giá trị Bồi thường (VND)",
+        "position": {
+          "x": 900,
+          "y": 140
+        },
+        "config": {
+          "baseFromInput": false,
+          "operations": [
+            {
+              "op": "coerceNumber",
+              "source": "data.amount",
+              "target": "safeAmount",
+              "fallback": 0
+            },
+            {
+              "op": "coerceNumber",
+              "source": "dmn.settlementRatePct",
+              "target": "safeRate",
+              "fallback": 0
+            },
+            {
+              "op": "coerceNumber",
+              "source": "data.riskScore",
+              "target": "riskScore",
+              "fallback": null
+            },
+            {
+              "op": "coerceNumber",
+              "source": "data.assetId",
+              "target": "assetId",
+              "fallback": null
+            },
+            {
+              "op": "coerceNumber",
+              "source": "data.sourceRecordId",
+              "target": "sourceRecordId",
+              "fallback": null
+            },
+            {
+              "op": "math",
+              "operator": "mul",
+              "left": "safeAmount",
+              "right": "safeRate",
+              "target": "rawSettlement"
+            },
+            {
+              "op": "math",
+              "operator": "div",
+              "left": "rawSettlement",
+              "right": 100,
+              "precision": 0,
+              "target": "computedSettlementVnd"
+            }
+          ]
+        }
+      },
+      {
+        "id": "create_partner_claim",
+        "type": "data.create",
+        "label": "Tạo Hồ sơ Bồi thường Đối tác",
+        "position": {
+          "x": 1180,
+          "y": 140
+        },
+        "config": {
+          "collection": "latticeCustomPartnerClaims",
+          "values": {
+            "claimCode": "CLM-{{event.id}}",
+            "partnerCode": "{{data.partnerCode}}",
+            "partnerEmail": "{{data.partnerEmail}}",
+            "lotCode": "{{data.lotCode}}",
+            "assetId": "{{steps.compute_settlement_amount.assetId}}",
+            "sourceCollection": "{{data.sourceCollection}}",
+            "sourceRecordId": "{{steps.compute_settlement_amount.sourceRecordId}}",
+            "severity": "{{data.severity}}",
+            "riskScore": "{{steps.compute_settlement_amount.riskScore}}",
+            "settlementTier": "{{dmn.settlementTier}}",
+            "settlementRatePct": "{{dmn.settlementRatePct}}",
+            "claimAmountVnd": "{{steps.compute_settlement_amount.safeAmount}}",
+            "settlementAmountVnd": "{{steps.compute_settlement_amount.computedSettlementVnd}}",
+            "status": "open",
+            "settlementStatus": "pending"
+          }
+        }
+      },
+      {
+        "id": "call_n8n_enterprise",
+        "type": "integration.http",
+        "label": "Gọi Luồng Điều phối n8n (26 nút)",
+        "position": {
+          "x": 1460,
+          "y": 140
+        },
+        "timeoutMs": 15000,
+        "config": {
+          "connectorKey": "n8n-enterprise-orchestrator",
+          "method": "POST",
+          "path": "/webhook/latticedx/v1/enterprise-compliance-orchestrator",
+          "timeoutMs": 15000,
+          "body": {
+            "eventType": "{{event.type}}",
+            "organizationId": "{{organizationId}}",
+            "targetCollection": "latticeCustomPartnerClaims",
+            "targetRecordId": "{{steps.create_partner_claim.id}}",
+            "code": "{{steps.create_partner_claim.record.claimCode}}",
+            "amount": "{{steps.compute_settlement_amount.safeAmount}}",
+            "severity": "{{data.severity}}",
+            "temperatureC": "{{data.temperatureC}}",
+            "slaOverdueMinutes": "{{data.slaOverdueMinutes}}",
+            "partnerCode": "{{data.partnerCode}}",
+            "partnerEmail": "{{data.partnerEmail}}",
+            "lotCode": "{{data.lotCode}}",
+            "assetId": "{{steps.compute_settlement_amount.assetId}}",
+            "items": "{{data.items}}"
+          }
+        }
+      },
+      {
+        "id": "notify_settlement_manager",
+        "type": "notify.send",
+        "label": "Thông báo Quản lý Đối soát",
+        "position": {
+          "x": 1740,
+          "y": 80
+        },
+        "config": {
+          "roleNames": [
+            "{{dmn.assignedRole}}"
+          ],
+          "category": "settlement",
+          "severity": "high",
+          "title": "Hồ sơ Bồi thường {{steps.create_partner_claim.record.claimCode}} ({{dmn.settlementTier}})",
+          "body": "DMN {{dmn.settlementRatePct}}% ({{steps.compute_settlement_amount.computedSettlementVnd}} VND) · Phiên n8n #{{steps.call_n8n_enterprise.output.response.n8nExecutionId}}",
+          "targetCollection": "latticeCustomPartnerClaims",
+          "targetRecordId": "{{steps.create_partner_claim.id}}",
+          "targetPath": "/p/partner-claims"
+        }
+      },
+      {
+        "id": "notify_n8n_error",
+        "type": "notify.send",
+        "label": "Cảnh báo Lỗi Gọi n8n Đối soát",
+        "position": {
+          "x": 1740,
+          "y": 280
+        },
+        "config": {
+          "roleNames": [
+            "ldx_operator"
+          ],
+          "category": "alarm",
+          "severity": "high",
+          "title": "Lỗi điều phối n8n Đối soát",
+          "body": "Không thể gửi hồ sơ {{steps.create_partner_claim.record.claimCode}} tới n8n-enterprise-orchestrator.",
+          "targetCollection": "latticeCustomPartnerClaims",
+          "targetRecordId": "{{steps.create_partner_claim.id}}",
+          "targetPath": "/p/partner-claims"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_trig_dmn",
+        "source": "trig_settlement",
+        "sourceHandle": "main",
+        "target": "dmn_settlement",
+        "targetHandle": "in"
+      },
+      {
+        "id": "e_dmn_if",
+        "source": "dmn_settlement",
+        "sourceHandle": "main",
+        "target": "if_claim_required",
+        "targetHandle": "in"
+      },
+      {
+        "id": "e_if_calc",
+        "source": "if_claim_required",
+        "sourceHandle": "true",
+        "target": "compute_settlement_amount",
+        "targetHandle": "in",
+        "label": "approveClaim"
+      },
+      {
+        "id": "e_calc_create",
+        "source": "compute_settlement_amount",
+        "sourceHandle": "main",
+        "target": "create_partner_claim",
+        "targetHandle": "in"
+      },
+      {
+        "id": "e_create_n8n",
+        "source": "create_partner_claim",
+        "sourceHandle": "main",
+        "target": "call_n8n_enterprise",
+        "targetHandle": "in"
+      },
+      {
+        "id": "e_n8n_ok",
+        "source": "call_n8n_enterprise",
+        "sourceHandle": "main",
+        "target": "notify_settlement_manager",
+        "targetHandle": "in"
+      },
+      {
+        "id": "e_n8n_err",
+        "source": "call_n8n_enterprise",
+        "sourceHandle": "error",
+        "target": "notify_n8n_error",
+        "targetHandle": "in",
+        "label": "error"
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    },
+    "settings": {
+      "errorPolicy": "stop",
+      "cooldownSec": 0,
+      "maxDepth": 8,
+      "timeoutMs": 30000
+    }
+  }
+}

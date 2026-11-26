@@ -1,0 +1,663 @@
+{
+  "metadata": {
+    "schemaVersion": "latticedx.solution-bundle/v3",
+    "platformVersion": "0.4.2",
+    "organizationId": "org-coldchain-starter",
+    "exportedAt": "2026-11-26T14:55:00.000Z",
+    "contentSha256": "91eaddda971760c81b2c2c6d140a79e7fd9b79413388050f4ac9fb6f3e8f19d0"
+  },
+  "roles": [
+    {
+      "name": "ldx_operator",
+      "title": "Cold-Chain Operator",
+      "allowAll": false,
+      "allowConfigure": false,
+      "snippets": [],
+      "strategy": {
+        "actions": [
+          "view",
+          "list",
+          "get",
+          "create",
+          "update"
+        ]
+      },
+      "resources": [
+        {
+          "name": "latticeOrders",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            }
+          ]
+        },
+        {
+          "name": "latticeIncidentCases",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            }
+          ]
+        },
+        {
+          "name": "latticeLocations",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            }
+          ]
+        },
+        {
+          "name": "latticeAssets",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            }
+          ]
+        },
+        {
+          "name": "latticeCustomColdLotLogs",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldx_manager",
+      "title": "Cold-Chain Operations Manager",
+      "allowAll": false,
+      "allowConfigure": false,
+      "snippets": [
+        "lattice.integrations.propose"
+      ],
+      "strategy": {
+        "actions": [
+          "view",
+          "list",
+          "get",
+          "create",
+          "update"
+        ]
+      },
+      "resources": [
+        {
+          "name": "latticeOrders",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            },
+            {
+              "name": "export"
+            }
+          ]
+        },
+        {
+          "name": "latticeIncidentCases",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            },
+            {
+              "name": "export"
+            }
+          ]
+        },
+        {
+          "name": "latticeRequests",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            }
+          ]
+        },
+        {
+          "name": "latticeCustomColdLotLogs",
+          "dataSourceKey": "main",
+          "usingActionsConfig": true,
+          "actions": [
+            {
+              "name": "view"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "get"
+            },
+            {
+              "name": "create"
+            },
+            {
+              "name": "update"
+            },
+            {
+              "name": "export"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "uid": "ldx-portal-incidents",
+      "name": "Cold-Chain Incidents",
+      "title": "Điều hành Sự cố Chuỗi lạnh",
+      "layoutType": "desktop",
+      "routeName": "p_incidents",
+      "routePath": "/p/incidents",
+      "enabled": true,
+      "authCheck": true
+    },
+    {
+      "uid": "ldx-portal-logistics",
+      "name": "Cold-Chain Logistics",
+      "title": "Logistics & Kho lạnh FEFO",
+      "layoutType": "desktop",
+      "routeName": "p_logistics",
+      "routePath": "/p/logistics",
+      "enabled": true,
+      "authCheck": true
+    }
+  ],
+  "workflows": [
+    {
+      "key": "wf_coldchain_alert_triage",
+      "title": "Cold-Chain Excursion Alert Triage",
+      "type": "collection",
+      "enabled": true,
+      "config": {
+        "collection": "latticeIncidentCases",
+        "mode": 1
+      },
+      "options": {
+        "dxosOrganizationId": "org-coldchain-starter"
+      },
+      "nodes": [
+        {
+          "key": "node_trigger_excursion",
+          "upstreamKey": null,
+          "type": "trigger",
+          "title": "Excursion Case Created",
+          "config": {
+            "collection": "latticeIncidentCases"
+          }
+        },
+        {
+          "key": "node_dmn_eval",
+          "upstreamKey": "node_trigger_excursion",
+          "type": "dmn_evaluate",
+          "title": "Evaluate Cold-Chain DMN Matrix",
+          "config": {
+            "tableKey": "cold_chain_approval_v1"
+          }
+        },
+        {
+          "key": "node_notify_ops",
+          "upstreamKey": "node_dmn_eval",
+          "type": "notify",
+          "title": "Notify Cold-Chain Operators",
+          "config": {
+            "channel": "in_app",
+            "targetRole": "ldx_operator"
+          }
+        }
+      ]
+    }
+  ],
+  "aiProfiles": [
+    {
+      "username": "dxos-coldchain-ops",
+      "nickname": "Cold-Chain Ops Assistant",
+      "position": "Cold-Chain Excursion & FEFO Analyst",
+      "organizationId": "org-coldchain-starter",
+      "enabled": true,
+      "isAdminBuilder": false,
+      "systemPrompt": "Assist cold-chain operators with MKT excursion triage, FEFO lot tracking, and escalation proposals using read and propose tools only.",
+      "tools": [
+        "dxos_query_records",
+        "dxos_dmn_evaluate",
+        "dxos_propose_record_change"
+      ],
+      "toolPermissions": {
+        "dxos_query_records": "ALLOW",
+        "dxos_dmn_evaluate": "ALLOW",
+        "dxos_propose_record_change": "ASK"
+      },
+      "allowedRoles": [
+        "ldx_operator",
+        "ldx_manager"
+      ]
+    }
+  ],
+  "customCollections": [
+    {
+      "name": "latticeCustomColdLotLogs",
+      "title": "Cold-Chain Lot Temperature Logs",
+      "fields": [
+        {
+          "name": "lotCode",
+          "type": "string",
+          "interface": "input"
+        },
+        {
+          "name": "chamberCode",
+          "type": "string",
+          "interface": "input"
+        },
+        {
+          "name": "measuredTempC",
+          "type": "float",
+          "interface": "number"
+        },
+        {
+          "name": "mktTempC",
+          "type": "float",
+          "interface": "number"
+        },
+        {
+          "name": "excursionState",
+          "type": "string",
+          "interface": "select"
+        },
+        {
+          "name": "relatedOrder",
+          "type": "belongsTo",
+          "target": "latticeOrders",
+          "foreignKey": "orderId"
+        }
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "connectorKey": "coldchain_orion_ld_broker",
+      "organizationId": "org-coldchain-starter",
+      "name": "FIWARE Orion-LD Context Broker",
+      "connectorType": "http_api",
+      "baseUrl": "https://broker.coldchain.example.com",
+      "enabled": false,
+      "requiresSecretConfig": true
+    }
+  ],
+  "routesAndBlocks": {
+    "routes": [
+      {
+        "key": "grp_incidents",
+        "title": "Sự cố Chuỗi lạnh",
+        "type": "group",
+        "layoutUid": "ldx-portal-incidents",
+        "roleGrants": [
+          "ldx_operator",
+          "ldx_manager"
+        ],
+        "sort": 1
+      },
+      {
+        "key": "pg_incidents_overview",
+        "parentKey": "grp_incidents",
+        "title": "Bảng điều khiển Sự cố & WebGIS",
+        "type": "flowPage",
+        "schemaUid": "pg_incidents_overview_schema",
+        "layoutUid": "ldx-portal-incidents",
+        "roleGrants": [
+          "ldx_operator",
+          "ldx_manager"
+        ],
+        "sort": 1
+      },
+      {
+        "key": "grp_logistics",
+        "title": "Logistics Chuỗi lạnh",
+        "type": "group",
+        "layoutUid": "ldx-portal-logistics",
+        "roleGrants": [
+          "ldx_operator",
+          "ldx_manager"
+        ],
+        "sort": 1
+      },
+      {
+        "key": "pg_logistics_overview",
+        "parentKey": "grp_logistics",
+        "title": "Điều phối Đơn hàng & Kho FEFO",
+        "type": "flowPage",
+        "schemaUid": "pg_logistics_overview_schema",
+        "layoutUid": "ldx-portal-logistics",
+        "roleGrants": [
+          "ldx_operator",
+          "ldx_manager"
+        ],
+        "sort": 1
+      }
+    ],
+    "flowModels": [
+      {
+        "uid": "grid_incidents_ov",
+        "use": "GridModel",
+        "parentId": "pg_incidents_overview_schema",
+        "subKey": "grid",
+        "subType": "object",
+        "props": {
+          "rows": {
+            "dxos_row_0": [
+              [
+                "blk_incidents_webgis"
+              ],
+              [
+                "blk_incidents_kpi"
+              ]
+            ]
+          },
+          "sizes": {
+            "dxos_row_0": [
+              16,
+              8
+            ]
+          },
+          "rowOrder": [
+            "dxos_row_0"
+          ]
+        }
+      },
+      {
+        "uid": "blk_incidents_webgis",
+        "use": "DxosWebGisBlockModel",
+        "parentId": "grid_incidents_ov",
+        "subKey": "items",
+        "subType": "array",
+        "props": {
+          "title": "Cold-Chain Digital Twin & Incident Map",
+          "collection": "latticeIncidentCases"
+        }
+      },
+      {
+        "uid": "blk_incidents_kpi",
+        "use": "DxosKpiMetricBlockModel",
+        "parentId": "grid_incidents_ov",
+        "subKey": "items",
+        "subType": "array",
+        "props": {
+          "title": "Open Cold-Chain Incidents",
+          "collection": "latticeIncidentCases"
+        }
+      },
+      {
+        "uid": "grid_logistics_ov",
+        "use": "GridModel",
+        "parentId": "pg_logistics_overview_schema",
+        "subKey": "grid",
+        "subType": "object",
+        "props": {
+          "rows": {
+            "dxos_row_0": [
+              [
+                "blk_logistics_kanban"
+              ],
+              [
+                "blk_logistics_wms"
+              ]
+            ]
+          },
+          "sizes": {
+            "dxos_row_0": [
+              12,
+              12
+            ]
+          },
+          "rowOrder": [
+            "dxos_row_0"
+          ]
+        }
+      },
+      {
+        "uid": "blk_logistics_kanban",
+        "use": "DxosKanbanScheduleBlockModel",
+        "parentId": "grid_logistics_ov",
+        "subKey": "items",
+        "subType": "array",
+        "props": {
+          "title": "Cold-Chain Dispatch Kanban",
+          "collection": "latticeOrders",
+          "viewMode": "kanban"
+        }
+      },
+      {
+        "uid": "blk_logistics_wms",
+        "use": "DxosWmsOpsBlockModel",
+        "parentId": "grid_logistics_ov",
+        "subKey": "items",
+        "subType": "array",
+        "props": {
+          "title": "FEFO Warehouse & MKT Ops",
+          "collection": "latticeOrders"
+        }
+      }
+    ]
+  },
+  "governance": {
+    "decisionTables": [
+      {
+        "organizationId": "org-coldchain-starter",
+        "tableKey": "cold_chain_approval_v1",
+        "name": "Ma trận Phê duyệt Chuỗi lạnh & Vượt ngưỡng MKT",
+        "hitPolicy": "FIRST",
+        "version": 1,
+        "published": true,
+        "active": true,
+        "inputsJson": [
+          {
+            "name": "totalAmountM",
+            "type": "number",
+            "label": "Giá trị lô hàng (triệu VND)"
+          },
+          {
+            "name": "maxTempC",
+            "type": "number",
+            "label": "Nhiệt độ cực đại (°C)"
+          }
+        ],
+        "outputsJson": [
+          {
+            "name": "approvalTier",
+            "type": "string",
+            "label": "Cấp phê duyệt"
+          },
+          {
+            "name": "slaMinutes",
+            "type": "number",
+            "label": "SLA xử lý (phút)"
+          }
+        ],
+        "rulesJson": [
+          {
+            "when": {
+              "maxTempC": {
+                "op": "gt",
+                "value": 8
+              }
+            },
+            "then": {
+              "approvalTier": "quality_hold_director",
+              "slaMinutes": 15
+            }
+          },
+          {
+            "when": {
+              "totalAmountM": {
+                "op": "gt",
+                "value": 500
+              }
+            },
+            "then": {
+              "approvalTier": "director_approval",
+              "slaMinutes": 45
+            }
+          },
+          {
+            "when": {},
+            "then": {
+              "approvalTier": "manager_approval",
+              "slaMinutes": 120
+            }
+          }
+        ]
+      }
+    ],
+    "slaPolicies": [
+      {
+        "organizationId": "org-coldchain-starter",
+        "targetCollection": "latticeIncidentCases",
+        "priority": "critical",
+        "warnAfterMinutes": 15,
+        "breachAfterMinutes": 45,
+        "escalateToRole": "ldx_manager",
+        "notifyChannels": [
+          "in_app"
+        ],
+        "active": true
+      },
+      {
+        "organizationId": "org-coldchain-starter",
+        "targetCollection": "latticeOrders",
+        "priority": "high",
+        "warnAfterMinutes": 60,
+        "breachAfterMinutes": 240,
+        "escalateToRole": "ldx_manager",
+        "notifyChannels": [
+          "in_app"
+        ],
+        "active": true
+      }
+    ],
+    "incidentRules": [
+      {
+        "organizationId": "org-coldchain-starter",
+        "code": "RULE-COLDCHAIN-MKT-HI",
+        "name": "Quá ngưỡng nhiệt độ kho lạnh 2-8 C",
+        "active": true,
+        "assetEntityId": "urn:ngsi-ld:Asset:org-coldchain-starter:chamber-01",
+        "attribute": "temperature",
+        "operator": ">",
+        "threshold": "8",
+        "unit": "CEL",
+        "severity": "critical",
+        "maxObservationAgeSeconds": 300,
+        "cooldownSeconds": 300,
+        "handlerId": "coldchain-triage"
+      }
+    ],
+    "automationRules": [],
+    "webhookSubscriptions": [
+      {
+        "organizationId": "org-coldchain-starter",
+        "subscriptionKey": "coldchain_excursion_alert_hook",
+        "targetUrl": "https://hooks.coldchain.example.com/lattice/excursion",
+        "active": false
+      }
+    ]
+  }
+}

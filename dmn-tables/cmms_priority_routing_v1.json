@@ -1,0 +1,78 @@
+{
+  "tableKey": "cmms_priority_routing_v1",
+  "name": "Định tuyến Ưu tiên Sự cố CMMS Chuỗi lạnh",
+  "description": "Ánh xạ mức độ cảnh báo chuỗi lạnh và loại sự kiện sang độ ưu tiên CMMS, vai trò phụ trách và SLA.",
+  "hitPolicy": "FIRST",
+  "inputsJson": [
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "eventType",
+      "type": "string"
+    }
+  ],
+  "outputsJson": [
+    {
+      "name": "workOrderPriority",
+      "type": "string"
+    },
+    {
+      "name": "assignedRole",
+      "type": "string"
+    },
+    {
+      "name": "slaHours",
+      "type": "number"
+    }
+  ],
+  "rulesJson": [
+    {
+      "id": "r1",
+      "when": {
+        "severity": "critical",
+        "eventType": "alarm.triggered"
+      },
+      "then": {
+        "workOrderPriority": "critical",
+        "assignedRole": "ldx_manager",
+        "slaHours": 2
+      }
+    },
+    {
+      "id": "r2",
+      "when": {
+        "severity": "high",
+        "eventType": "alarm.triggered"
+      },
+      "then": {
+        "workOrderPriority": "high",
+        "assignedRole": "ldx_operator",
+        "slaHours": 4
+      }
+    },
+    {
+      "id": "r3",
+      "when": {
+        "eventType": "lot.held_mkt"
+      },
+      "then": {
+        "workOrderPriority": "critical",
+        "assignedRole": "ldx_manager",
+        "slaHours": 1
+      }
+    },
+    {
+      "id": "r4",
+      "when": {},
+      "then": {
+        "workOrderPriority": "medium",
+        "assignedRole": "ldx_operator",
+        "slaHours": 24
+      }
+    }
+  ],
+  "version": 1,
+  "platformVersion": "0.4.2"
+}
