@@ -81,7 +81,7 @@ flowchart LR
 - `partner-intake.json` · `coldchain-incident-report.json` · `customer-service-ticket.json` · `order-inquiry.json`
 
 #### `solution-bundles/` (`1` Solution Bundle v3 Starter)
-- [`coldchain-starter-bundle.v3.json`](./solution-bundles/coldchain-starter-bundle.v3.json) — Starter bundle conforming to `latticedx.solution-bundle/v3` (`platformVersion: "0.4.2"`), defining least-privilege `ldx_manager` & `ldx_operator` roles, 2 portals (`/p/incidents`, `/p/logistics`), `latticeCustomColdExcursions` collection, DMN/SLA/incident governance rules, and verified canonical `metadata.contentSha256`.
+- [`coldchain-starter-bundle.v3.json`](./solution-bundles/coldchain-starter-bundle.v3.json) — Starter bundle conforming to `latticedx.solution-bundle/v3` (`platformVersion: "0.4.2"`), defining least-privilege `ldx_manager` & `ldx_operator` roles, 2 portals (`/p/incidents`, `/p/logistics`), `latticeCustomColdLotLogs` collection, DMN/SLA/incident governance rules, and verified canonical `metadata.contentSha256`.
 
 ---
 

@@ -81,7 +81,7 @@ flowchart LR
 - `partner-intake.json` · `coldchain-incident-report.json` · `customer-service-ticket.json` · `order-inquiry.json`
 
 #### `solution-bundles/` (`1` Solution Bundle v3 Starter)
-- [`coldchain-starter-bundle.v3.json`](./solution-bundles/coldchain-starter-bundle.v3.json) — Gói giải pháp khởi đầu chuỗi lạnh chuẩn `latticedx.solution-bundle/v3` (`platformVersion: "0.4.2"`), gồm 2 vai trò tối thiểu (`ldx_manager`, `ldx_operator`), 2 portal (`/p/incidents`, `/p/logistics`), bảng tùy chỉnh `latticeCustomColdExcursions`, bảng DMN, SLA, quy tắc sự cố và chữ ký `metadata.contentSha256` hợp lệ.
+- [`coldchain-starter-bundle.v3.json`](./solution-bundles/coldchain-starter-bundle.v3.json) — Gói giải pháp khởi đầu chuỗi lạnh chuẩn `latticedx.solution-bundle/v3` (`platformVersion: "0.4.2"`), gồm 2 vai trò tối thiểu (`ldx_manager`, `ldx_operator`), 2 portal (`/p/incidents`, `/p/logistics`), bảng tùy chỉnh `latticeCustomColdLotLogs`, bảng DMN, SLA, quy tắc sự cố và chữ ký `metadata.contentSha256` hợp lệ.
 
 ---
 
