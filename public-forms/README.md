@@ -22,10 +22,12 @@ Thư mục này cung cấp **4 mẫu cấu hình Public Form Zero-PII** sẵn s�
 
 Mọi định nghĩa đều tuân thủ `validatePublicFormDefinition()` trong `plugins/nocobase/plugin-lattice-foundation/src/server/public-forms.js`:
 
-1. **Allowlist Collection nghiêm ngặt (`PUBLIC_FORM_ALLOWLIST_COLLECTIONS`)**: Chỉ cho phép ghi vào 8 collection nghiệp vụ lõi (`latticeRequests`, `latticeOrders`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) hoặc bảng tùy biến `latticeCustom*`.
-2. **Chặn trường hệ thống & trường nhạy cảm (`BLOCKED_TARGET_FIELDS`)**: Tự động từ chối `id`, `organizationId`, `status`, `version`, `userId`, `identitySubject`, `__proto__`, `constructor`, `prototype` và mọi trường xác thực nội bộ.
-3. **Chống spam & DDoS nhẹ**: Tích hợp trường bẫy bot `honeypotField: "_hp_website"` và giới hạn tốc độ `rateLimitPerMinute: 20` (trong khoảng `1..300`).
-4. **Kiểm tra chữ ký biên lai Zero-PII**: Khi gửi thành công tại `POST /api/public/forms/:slug/submit`, hệ thống trả về mã biên lai công khai (`LDX-FRM-*`) kèm mã tra cứu trạng thái ẩn danh, không rò rỉ dữ liệu khách hàng khác nhờ PostgreSQL `FORCE RLS`.
+| Cơ chế | Quy chuẩn thực thi |
+| --- | --- |
+| Allowlist Collection (`PUBLIC_FORM_ALLOWLIST_COLLECTIONS`) | Chỉ cho phép ghi vào 8 collection nghiệp vụ lõi (`latticeRequests`, `latticeOrders`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) hoặc bảng tùy biến `latticeCustom*`. |
+| Chặn trường hệ thống (`BLOCKED_TARGET_FIELDS`) | Tự động từ chối `id`, `organizationId`, `status`, `version`, `userId`, `identitySubject`, `__proto__`, `constructor`, `prototype` và mọi trường xác thực nội bộ. |
+| Chống spam & DDoS nhẹ | Tích hợp trường bẫy bot `honeypotField: "_hp_website"` và giới hạn tốc độ `rateLimitPerMinute: 20` (trong khoảng `1..300`). |
+| Biên lai Zero-PII | Khi gửi thành công tại `POST /api/public/forms/:slug/submit`, hệ thống trả về mã biên lai công khai (`LDX-FRM-*`) kèm mã tra cứu trạng thái ẩn danh, không rò rỉ dữ liệu khách hàng khác nhờ PostgreSQL `FORCE RLS`. |
 
 ## Hướng dẫn Nạp vào LatticeDX `0.4.2`
 

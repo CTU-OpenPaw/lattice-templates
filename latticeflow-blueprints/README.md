@@ -26,18 +26,28 @@ Bộ **8 blueprint DAG LatticeFlow v2** chuẩn hóa, sẵn sàng nhập (import
 
 ## 2. Kiến trúc Chuỗi sự kiện & Phân nhánh điển hình
 
-Ví dụ luồng `auto_coldchain_partner_settlement` kết hợp **Event Trigger → DMN → Branch → Transform → ORM Create → Stock n8n 26 nút → Role Notification**:
+Ví dụ luồng `auto_coldchain_partner_settlement` kết hợp Event Trigger, DMN, Conditional Branch, Transform, ORM Create, Stock n8n 26 nút và Role Notification:
 
-```mermaid
-flowchart LR
-  T["trigger.event<br/>coldchain.settlement_requested / lot.held_mkt"] --> D["logic.dmn<br/>coldchain_settlement_policy_v1"]
-  D --> IF{"control.if<br/>dmn.approveClaim == true"}
-  IF -- "true (approveClaim)" --> TR["logic.transform<br/>Tính settlementAmountVnd"]
-  TR --> DC["data.create<br/>latticeCustomPartnerClaims"]
-  DC --> N8N["integration.http<br/>n8n-enterprise-orchestrator (26 nút)"]
-  N8N -- "main" --> OK["notify.send<br/>dmn.assignedRole"]
-  N8N -- "error" --> ERR["notify.send<br/>ldx_operator"]
+```text
+[trigger.event: coldchain.settlement_requested / lot.held_mkt]
+  └─> [logic.dmn: coldchain_settlement_policy_v1]
+        └─> [control.if: dmn.approveClaim == true]
+              └─(true)─> [logic.transform: Tính settlementAmountVnd]
+                            └─> [data.create: latticeCustomPartnerClaims]
+                                  └─> [integration.http: n8n-enterprise-orchestrator (26 nút)]
+                                        ├──(main)──> [notify.send: dmn.assignedRole]
+                                        └──(error)─> [notify.send: ldx_operator]
 ```
+
+| Bước | Loại nút | Mục tiêu / Điều kiện | Nhánh đầu ra |
+| --- | --- | --- | --- |
+| 1 | `trigger.event` | `coldchain.settlement_requested` hoặc `lot.held_mkt` | `main` -> Bước 2 |
+| 2 | `logic.dmn` | Đánh giá bảng `coldchain_settlement_policy_v1` | `main` -> Bước 3 |
+| 3 | `control.if` | Kiểm tra `dmn.approveClaim == true` | `true` -> Bước 4 |
+| 4 | `logic.transform` | Tính toán `settlementAmountVnd` từ ngữ cảnh sự kiện | `main` -> Bước 5 |
+| 5 | `data.create` | Tạo bản ghi trong `latticeCustomPartnerClaims` | `main` -> Bước 6 |
+| 6 | `integration.http` | Gọi `n8n-enterprise-orchestrator` (26 nút) | `main` / `error` -> Bước 7 |
+| 7 | `notify.send` | Gửi thông báo tới `dmn.assignedRole` (`main`) hoặc `ldx_operator` (`error`) | Kết thúc |
 
 ---
 
@@ -179,9 +189,11 @@ process.stdout.write(JSON.stringify(payload));
 
 ### Ràng buộc kiểm tra tĩnh của `validateFlowGraph()`
 
-1. **Giới hạn đồ thị DAG**: `version = 2`, tối đa `50` nút (`MAX_FLOW_NODES`), độ sâu đệ quy subflow tối đa `8` (`MAX_HARD_DEPTH`), vòng lặp `control.loop` tối đa `100` lần (`MAX_LOOP_ITERATIONS`), không tự nối và không có chu trình (`FLOW_CYCLE_DETECTED`), và bắt buộc có đúng `1` nút `trigger.*` khi `requireTrigger: true`.
-2. **Allowlist bảng dữ liệu**: Chỉ chấp nhận 9 collection nghiệp vụ lõi (`latticeRequests`, `latticeOrders`, `latticeOrderLines`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) hoặc collection tùy chỉnh khớp mẫu `^latticeCustom[A-Z][A-Za-z0-9]{1,40}$` (ví dụ `latticeCustomWorkOrders`, `latticeCustomPartnerClaims`). Mọi bảng hệ thống/nhạy cảm (`latticeApiKeys`, `latticeConnectors`, `latticePkiKeys`, `latticeCryptoLedger`, `users`, `roles`, ...) đều bị chặn.
-3. **An toàn Template & Chống SSRF**: Cấm `${...}`, khóa prototype (`__proto__`, `constructor`, `prototype`), và kiểm tra tĩnh URL trên `integration.http` / `ai.llm` / `iot.twin_command` để chặn truy cập metadata/SSRF nội bộ không hợp lệ.
+| Quy tắc kiểm tra | Ràng buộc thực thi |
+| --- | --- |
+| Giới hạn đồ thị DAG | `version = 2`, tối đa `50` nút (`MAX_FLOW_NODES`), độ sâu đệ quy subflow tối đa `8` (`MAX_HARD_DEPTH`), vòng lặp `control.loop` tối đa `100` lần (`MAX_LOOP_ITERATIONS`), không tự nối và không có chu trình (`FLOW_CYCLE_DETECTED`), và bắt buộc có đúng `1` nút `trigger.*` khi `requireTrigger: true`. |
+| Allowlist bảng dữ liệu | Chỉ chấp nhận 9 collection nghiệp vụ lõi (`latticeRequests`, `latticeOrders`, `latticeOrderLines`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) hoặc collection tùy chỉnh khớp mẫu `^latticeCustom[A-Z][A-Za-z0-9]{1,40}$` (ví dụ `latticeCustomWorkOrders`, `latticeCustomPartnerClaims`). Mọi bảng hệ thống/nhạy cảm (`latticeApiKeys`, `latticeConnectors`, `latticePkiKeys`, `latticeCryptoLedger`, `users`, `roles`, ...) đều bị chặn. |
+| An toàn Template & Chống SSRF | Cấm `${...}`, khóa prototype (`__proto__`, `constructor`, `prototype`), và kiểm tra tĩnh URL trên `integration.http` / `ai.llm` / `iot.twin_command` để chặn truy cập metadata/SSRF nội bộ không hợp lệ. |
 
 ---
 

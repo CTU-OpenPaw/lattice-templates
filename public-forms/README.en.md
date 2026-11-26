@@ -22,10 +22,12 @@ This directory provides **4 Zero-PII Public Form definitions** ready to import i
 
 Every template validates cleanly against `validatePublicFormDefinition()` in `plugins/nocobase/plugin-lattice-foundation/src/server/public-forms.js`:
 
-1. **Strict Collection Allowlist (`PUBLIC_FORM_ALLOWLIST_COLLECTIONS`)**: Submissions may only target the 8 allowlisted business collections (`latticeRequests`, `latticeOrders`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) or `latticeCustom*` collections.
-2. **Blocked System & Sensitive Fields (`BLOCKED_TARGET_FIELDS`)**: Rejects `id`, `organizationId`, `status`, `version`, `userId`, `identitySubject`, `__proto__`, `constructor`, `prototype`, and any credential/internal metadata keys.
-3. **Abuse & Bot Protection**: Configured with a hidden honeypot (`honeypotField: "_hp_website"`) and per-endpoint throttling (`rateLimitPerMinute: 20`, bounded `1..300`).
-4. **Anonymous Receipt Isolation**: Submitting via `POST /api/public/forms/:slug/submit` returns a public receipt code (`LDX-FRM-*`) and status lookup handle without exposing tenant records, enforced at the database layer via PostgreSQL `FORCE RLS`.
+| Guardrail | Enforcement Rule |
+| --- | --- |
+| Strict Collection Allowlist (`PUBLIC_FORM_ALLOWLIST_COLLECTIONS`) | Submissions may only target the 8 allowlisted business collections (`latticeRequests`, `latticeOrders`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) or `latticeCustom*` collections. |
+| Blocked System & Sensitive Fields (`BLOCKED_TARGET_FIELDS`) | Rejects `id`, `organizationId`, `status`, `version`, `userId`, `identitySubject`, `__proto__`, `constructor`, `prototype`, and any credential/internal metadata keys. |
+| Abuse & Bot Protection | Configured with a hidden honeypot (`honeypotField: "_hp_website"`) and per-endpoint throttling (`rateLimitPerMinute: 20`, bounded `1..300`). |
+| Anonymous Receipt Isolation | Submitting via `POST /api/public/forms/:slug/submit` returns a public receipt code (`LDX-FRM-*`) and status lookup handle without exposing tenant records, enforced at the database layer via PostgreSQL `FORCE RLS`. |
 
 ## How to Import into LatticeDX `0.4.2`
 

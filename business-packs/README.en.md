@@ -130,9 +130,12 @@ Reference enterprise module specs in `latticedx.enterprise-module` format (`form
 
 ## Validation & License
 
-- **License:** Apache-2.0 (`CTU-OpenPaw`).
-- **v0.4.2 Hygiene:** Strictly version-locked to `0.4.2` (`< 1.0`), zero legacy version strings, zero hardcoded secrets, zero real PII, and zero non-OSI dependencies.
-- **Quick Node.js Verification:**
+| Aspect | Details |
+| --- | --- |
+| License | Apache-2.0 (`CTU-OpenPaw`). |
+| `v0.4.2` Hygiene | Strictly version-locked to `0.4.2` (`< 1.0`), zero legacy version strings, zero hardcoded secrets, zero real PII, and zero non-OSI dependencies. |
+
+Quick JSON syntax verification via Node.js:
 
 ```bash
 node -e "const fs=require('fs'),p=require('path');const w=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);for(const f of w('.')){if(f.endsWith('.json'))JSON.parse(fs.readFileSync(f,'utf8'));}console.log('OK');"

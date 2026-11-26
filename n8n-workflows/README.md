@@ -10,7 +10,7 @@ Thư mục này chứa **10 tệp workflow JSON chuẩn hóa** dành cho **stock
 
 ## 1. Danh mục 10 Workflow
 
-### A. 5 Workflow Flagship (`dxos-*.json`)
+### A. 5 Workflow Lõi (`dxos-*.json`)
 
 | Tệp | Tên workflow | Số node | Trigger / Webhook | Đích tích hợp chính |
 |---|---|---:|---|---|
@@ -34,7 +34,7 @@ Thư mục này chứa **10 tệp workflow JSON chuẩn hóa** dành cho **stock
 
 ## 2. Biến môi trường `$env.DX_*` (20 biến)
 
-Các workflow flagship sử dụng biểu thức `$env.DX_*` của n8n để tách biệt hoàn toàn cấu hình khỏi mã nguồn JSON:
+Các workflow lõi sử dụng biểu thức `$env.DX_*` của n8n để tách biệt hoàn toàn cấu hình khỏi mã nguồn JSON:
 
 | Biến môi trường | Giá trị mặc định (nếu có) | Workflow sử dụng | Mục đích |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Các workflow flagship sử dụng biểu thức `$env.DX_*` của n8n để tá
 | `DX_GITHUB_REPO` | `coldchain-audit-log` | `dxos-enterprise-compliance-orchestrator` | Kho lưu trữ GitHub ghi nhận audit issue |
 | `DX_GITHUB_WEBHOOK_SECRET` | `""` | `dxos-external-app-inbound-callback` | Webhook secret xác thực chữ ký `X-Hub-Signature-256` từ GitHub |
 
-> **Lưu ý cấu hình n8n:** Nếu n8n chạy với `N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, các biểu thức `$env.DX_*` trong node `Code` hoặc tham số node sẽ bị chặn. Hãy đặt `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` trong biến môi trường container n8n khi chạy các workflow flagship này.
+> **Lưu ý cấu hình n8n:** Nếu n8n chạy với `N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, các biểu thức `$env.DX_*` trong node `Code` hoặc tham số node sẽ bị chặn. Hãy đặt `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` trong biến môi trường container n8n khi chạy các workflow lõi này.
 
 ---
 
@@ -93,9 +93,9 @@ Tất cả credential `id` xuất từ môi trường phát triển đã bị g�
 
 `plugin-dxos-studio` cung cấp tài nguyên `dxosN8n` (`plugins/nocobase/plugin-dxos-studio/src/server/n8n-api-client.js`) kết nối tới `n8nio/n8n:2.48.1` thông qua Connector Vault theo từng tổ chức (hoặc biến môi trường `DX_N8N_API_URL` và `DX_N8N_API_KEY`):
 
-1. **Kiểm tra kết nối n8n:** Gọi `GET /api/dxosN8n:status` (quyền admin tổ chức).
-2. **Đồng bộ credential từ Connector Vault sang n8n (nếu dùng ứng dụng ngoài):** Gọi `POST /api/dxosN8n:syncCredential` với `targetConnectorKey` (và tùy chọn `credentialName`, `n8nCredentialType`).
-3. **Import từng workflow JSON (nhập `dxos-enterprise-error-handler.json` trước):**
+1. Kiểm tra kết nối n8n bằng `GET /api/dxosN8n:status` (quyền admin tổ chức).
+2. Đồng bộ credential từ Connector Vault sang n8n (khi dùng ứng dụng ngoài) bằng `POST /api/dxosN8n:syncCredential` với `targetConnectorKey` (và tùy chọn `credentialName`, `n8nCredentialType`).
+3. Import từng workflow JSON (nhập `dxos-enterprise-error-handler.json` trước):
    ```bash
    curl -X POST "${LATTICEDX_URL}/api/dxosN8n:createWorkflow" \
      -H "Authorization: Bearer ${LDX_ADMIN_TOKEN}" \
@@ -103,8 +103,8 @@ Tất cả credential `id` xuất từ môi trường phát triển đã bị g�
      -d @n8n-workflows/dxos-enterprise-error-handler.json
    ```
    *(Lưu ý: `dxosN8n:createWorkflow` yêu cầu payload là một JSON object đơn — toàn bộ 10 tệp trong thư mục này đều đã được chuẩn hóa đúng định dạng đó.)*
-4. **Cập nhật liên kết Error Workflow (tùy chọn):** Lấy `id` của `dxos-enterprise-error-handler` vừa tạo và gán vào `settings.errorWorkflow` của các workflow flagship còn lại qua `POST /api/dxosN8n:updateWorkflow` nếu n8n gán ID sinh ngẫu nhiên.
-5. **Kích hoạt workflow khi đã điền đủ `$env.DX_*` và credential:**
+4. Cập nhật liên kết Error Workflow (tùy chọn): lấy `id` của `dxos-enterprise-error-handler` vừa tạo và gán vào `settings.errorWorkflow` của các workflow lõi còn lại qua `POST /api/dxosN8n:updateWorkflow` nếu n8n gán ID sinh ngẫu nhiên.
+5. Kích hoạt workflow khi đã điền đủ `$env.DX_*` và credential:
    ```bash
    curl -X POST "${LATTICEDX_URL}/api/dxosN8n:activateWorkflow" \
      -H "Authorization: Bearer ${LDX_ADMIN_TOKEN}" \
@@ -139,6 +139,8 @@ curl -fsS -X POST "${N8N_URL}/api/v1/workflows/${WORKFLOW_ID}/activate" \
 
 ## 5. Chuẩn hóa & Giấy phép Mã nguồn mở
 
-- **Khóa phiên bản `v0.4.2`:** Toàn bộ tên workflow và tài liệu đều đồng bộ ở nhánh **`v0.4.2`** (chưa phát hành nhánh chính thức kế tiếp).
-- **Giấy phép thuần OSI:** Mỗi tệp JSON gắn `meta.license: "Apache-2.0"` và `meta.spdx: "SPDX-License-Identifier: Apache-2.0"`, chỉ sử dụng các thành phần và kết nối tương thích giấy phép nguồn mở OSI.
-- **Không lộ bí mật & PII:** Mọi token/secret đều đọc động qua `$env.DX_*` hoặc credential của n8n; địa chỉ email mẫu sử dụng tên miền RFC 2606 (`.example.com`) và endpoint sử dụng tên service Docker Compose nội bộ (`http://nocobase`, `http://orion-ld:1026`, `http://nodered:1880`, `http://gateway:9080`, `http://model-router:20128`, `http://api:4000`, `http://uc1-sample:4100`).
+| Quy chuẩn | Chi tiết |
+| --- | --- |
+| Khóa phiên bản `v0.4.2` | Toàn bộ tên workflow và tài liệu đều đồng bộ ở nhánh **`v0.4.2`** (chưa phát hành nhánh chính thức kế tiếp). |
+| Giấy phép thuần OSI | Mỗi tệp JSON gắn `meta.license: "Apache-2.0"` và `meta.spdx: "SPDX-License-Identifier: Apache-2.0"`, chỉ sử dụng các thành phần và kết nối tương thích giấy phép nguồn mở OSI. |
+| Không lộ bí mật & PII | Mọi token/secret đều đọc động qua `$env.DX_*` hoặc credential của n8n; địa chỉ email mẫu sử dụng tên miền RFC 2606 (`.example.com`) và endpoint sử dụng tên service Docker Compose nội bộ (`http://nocobase`, `http://orion-ld:1026`, `http://nodered:1880`, `http://gateway:9080`, `http://model-router:20128`, `http://api:4000`, `http://uc1-sample:4100`). |

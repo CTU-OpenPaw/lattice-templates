@@ -10,7 +10,7 @@ This directory contains **10 sanitized workflow JSON templates** for **stock `n8
 
 ## 1. Workflow Inventory (10 Workflows)
 
-### A. 5 Flagship Workflows (`dxos-*.json`)
+### A. 5 Core Workflows (`dxos-*.json`)
 
 | File | Workflow Name | Nodes | Trigger / Webhook | Primary Integration Targets |
 |---|---|---:|---|---|
@@ -34,7 +34,7 @@ This directory contains **10 sanitized workflow JSON templates** for **stock `n8
 
 ## 2. `$env.DX_*` Environment Variables (20 Variables)
 
-The flagship workflows read runtime endpoints, routing targets, and signing secrets via n8n `$env.DX_*` expressions:
+The core workflows read runtime endpoints, routing targets, and signing secrets via n8n `$env.DX_*` expressions:
 
 | Variable | Default Fallback (if any) | Used By | Purpose |
 |---|---|---|---|
@@ -59,7 +59,7 @@ The flagship workflows read runtime endpoints, routing targets, and signing secr
 | `DX_GITHUB_REPO` | `coldchain-audit-log` | `dxos-enterprise-compliance-orchestrator` | GitHub repository name for audit issues |
 | `DX_GITHUB_WEBHOOK_SECRET` | `""` | `dxos-external-app-inbound-callback` | Secret used to verify GitHub `X-Hub-Signature-256` webhooks |
 
-> **n8n Environment Note:** If your n8n container sets `N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, expressions using `$env.DX_*` inside `Code` nodes and node parameters will be blocked. Ensure `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` in the n8n service environment when running the flagship workflows.
+> **n8n Environment Note:** If your n8n container sets `N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, expressions using `$env.DX_*` inside `Code` nodes and node parameters will be blocked. Ensure `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` in the n8n service environment when running the core workflows.
 
 ---
 
@@ -93,9 +93,9 @@ All exported credential `id`s have been stripped. Create credentials in n8n usin
 
 `plugin-dxos-studio` exposes the `dxosN8n` resource (`plugins/nocobase/plugin-dxos-studio/src/server/n8n-api-client.js`) connected to `n8nio/n8n:2.48.1` via the organization's Connector Vault (or fallback `DX_N8N_API_URL` and `DX_N8N_API_KEY` env vars):
 
-1. **Verify n8n connectivity:** Call `GET /api/dxosN8n:status` as an organization admin.
-2. **Sync credentials from Connector Vault (optional for external apps):** Call `POST /api/dxosN8n:syncCredential` with `targetConnectorKey` (and optional `credentialName`, `n8nCredentialType`).
-3. **Import workflows (import `dxos-enterprise-error-handler.json` first):**
+1. Verify n8n connectivity by calling `GET /api/dxosN8n:status` as an organization admin.
+2. Sync credentials from Connector Vault (optional for external apps) by calling `POST /api/dxosN8n:syncCredential` with `targetConnectorKey` (and optional `credentialName`, `n8nCredentialType`).
+3. Import workflows (import `dxos-enterprise-error-handler.json` first):
    ```bash
    curl -X POST "${LATTICEDX_URL}/api/dxosN8n:createWorkflow" \
      -H "Authorization: Bearer ${LDX_ADMIN_TOKEN}" \
@@ -103,8 +103,8 @@ All exported credential `id`s have been stripped. Create credentials in n8n usin
      -d @n8n-workflows/dxos-enterprise-error-handler.json
    ```
    *(Note: `dxosN8n:createWorkflow` requires a single top-level JSON object and rejects arrays — all 10 files in this directory conform to that contract.)*
-4. **Link the Error Workflow ID (if n8n generates a numeric/UUID workflow ID):** Update `settings.errorWorkflow` on the remaining flagship workflows via `POST /api/dxosN8n:updateWorkflow`.
-5. **Activate after configuring `$env.DX_*` and credentials:**
+4. Link the Error Workflow ID (if n8n generates a numeric/UUID workflow ID) by updating `settings.errorWorkflow` on the remaining core workflows via `POST /api/dxosN8n:updateWorkflow`.
+5. Activate after configuring `$env.DX_*` and credentials:
    ```bash
    curl -X POST "${LATTICEDX_URL}/api/dxosN8n:activateWorkflow" \
      -H "Authorization: Bearer ${LDX_ADMIN_TOKEN}" \
@@ -139,6 +139,8 @@ curl -fsS -X POST "${N8N_URL}/api/v1/workflows/${WORKFLOW_ID}/activate" \
 
 ## 5. Sanitization & Open-Source Hygiene
 
-- **`v0.4.2` Version Lock:** All workflow titles and documentation strictly align to **`v0.4.2`**.
-- **Pure-OSI Licensing:** Every JSON workflow carries `meta.license: "Apache-2.0"` and `meta.spdx: "SPDX-License-Identifier: Apache-2.0"`, relying strictly on OSI-compliant components and connectors.
-- **Zero Secrets & Zero PII:** All secrets resolve dynamically via `$env.DX_*` or n8n credentials; sample addresses use RFC 2606 `.example.com` domains and internal Docker Compose service hostnames (`http://nocobase`, `http://orion-ld:1026`, `http://nodered:1880`, `http://gateway:9080`, `http://model-router:20128`, `http://api:4000`, `http://uc1-sample:4100`).
+| Standard | Details |
+| --- | --- |
+| `v0.4.2` Version Lock | All workflow titles and documentation strictly align to **`v0.4.2`**. |
+| Pure-OSI Licensing | Every JSON workflow carries `meta.license: "Apache-2.0"` and `meta.spdx: "SPDX-License-Identifier: Apache-2.0"`, relying strictly on OSI-compliant components and connectors. |
+| Zero Secrets & Zero PII | All secrets resolve dynamically via `$env.DX_*` or n8n credentials; sample addresses use RFC 2606 `.example.com` domains and internal Docker Compose service hostnames (`http://nocobase`, `http://orion-ld:1026`, `http://nodered:1880`, `http://gateway:9080`, `http://model-router:20128`, `http://api:4000`, `http://uc1-sample:4100`). |

@@ -130,9 +130,12 @@ Các đặc tả module tham chiếu định dạng `latticedx.enterprise-module
 
 ## Kiểm tra Hợp lệ & Giấy phép
 
-- **Giấy phép:** Apache-2.0 (`CTU-OpenPaw`).
-- **Chuẩn hóa v0.4.2:** Tuân thủ khóa phiên bản `0.4.2` (`< 1.0`), không chứa mã định danh phiên bản cũ, không chứa khóa bí mật, không chứa PII thật, không chứa thành phần ngoài chuẩn Pure-OSI.
-- **Kiểm tra nhanh bằng Node.js:**
+| Hạng mục | Chi tiết |
+| --- | --- |
+| Giấy phép | Apache-2.0 (`CTU-OpenPaw`). |
+| Chuẩn hóa `v0.4.2` | Tuân thủ khóa phiên bản `0.4.2` (`< 1.0`), không chứa mã định danh phiên bản cũ, không chứa khóa bí mật, không chứa PII thật, không chứa thành phần ngoài chuẩn Pure-OSI. |
+
+Kiểm tra nhanh cú pháp JSON bằng Node.js:
 
 ```bash
 node -e "const fs=require('fs'),p=require('path');const w=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);for(const f of w('.')){if(f.endsWith('.json'))JSON.parse(fs.readFileSync(f,'utf8'));}console.log('OK');"

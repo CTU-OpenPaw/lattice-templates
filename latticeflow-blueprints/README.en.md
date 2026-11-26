@@ -26,18 +26,28 @@ A curated collection of **8 production-ready LatticeFlow v2 DAG blueprints** for
 
 ## 2. Representative Event & Branching Architecture
 
-For example, `auto_coldchain_partner_settlement` combines **Event Trigger → DMN → Conditional Branch → Transform → ORM Create → Stock n8n 26-Node Orchestrator → Role Notification**:
+For example, `auto_coldchain_partner_settlement` combines Event Trigger, DMN, Conditional Branch, Transform, ORM Create, Stock n8n 26-Node Orchestrator, and Role Notification:
 
-```mermaid
-flowchart LR
-  T["trigger.event<br/>coldchain.settlement_requested / lot.held_mkt"] --> D["logic.dmn<br/>coldchain_settlement_policy_v1"]
-  D --> IF{"control.if<br/>dmn.approveClaim == true"}
-  IF -- "true (approveClaim)" --> TR["logic.transform<br/>Compute settlementAmountVnd"]
-  TR --> DC["data.create<br/>latticeCustomPartnerClaims"]
-  DC --> N8N["integration.http<br/>n8n-enterprise-orchestrator (26 nodes)"]
-  N8N -- "main" --> OK["notify.send<br/>dmn.assignedRole"]
-  N8N -- "error" --> ERR["notify.send<br/>ldx_operator"]
+```text
+[trigger.event: coldchain.settlement_requested / lot.held_mkt]
+  └─> [logic.dmn: coldchain_settlement_policy_v1]
+        └─> [control.if: dmn.approveClaim == true]
+              └─(true)─> [logic.transform: Compute settlementAmountVnd]
+                            └─> [data.create: latticeCustomPartnerClaims]
+                                  └─> [integration.http: n8n-enterprise-orchestrator (26 nodes)]
+                                        ├──(main)──> [notify.send: dmn.assignedRole]
+                                        └──(error)─> [notify.send: ldx_operator]
 ```
+
+| Step | Node Type | Target / Condition | Output Branch |
+| --- | --- | --- | --- |
+| 1 | `trigger.event` | `coldchain.settlement_requested` or `lot.held_mkt` | `main` -> Step 2 |
+| 2 | `logic.dmn` | Evaluate `coldchain_settlement_policy_v1` | `main` -> Step 3 |
+| 3 | `control.if` | Evaluate `dmn.approveClaim == true` | `true` -> Step 4 |
+| 4 | `logic.transform` | Compute `settlementAmountVnd` from event context | `main` -> Step 5 |
+| 5 | `data.create` | Insert record into `latticeCustomPartnerClaims` | `main` -> Step 6 |
+| 6 | `integration.http` | Invoke `n8n-enterprise-orchestrator` (26 nodes) | `main` / `error` -> Step 7 |
+| 7 | `notify.send` | Notify `dmn.assignedRole` (`main`) or `ldx_operator` (`error`) | End |
 
 ---
 
@@ -179,9 +189,11 @@ process.stdout.write(JSON.stringify(payload));
 
 ### Static Validation Guardrails (`validateFlowGraph()`)
 
-1. **DAG Bounds**: `version = 2`, maximum `50` nodes (`MAX_FLOW_NODES`), maximum subflow recursion depth `8` (`MAX_HARD_DEPTH`), maximum `control.loop` iterations `100` (`MAX_LOOP_ITERATIONS`), no self-loops or cycles (`FLOW_CYCLE_DETECTED`), and exactly `1` `trigger.*` node when `requireTrigger: true`.
-2. **Collection Allowlist**: Only the 9 core business collections (`latticeRequests`, `latticeOrders`, `latticeOrderLines`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) or custom collections matching `^latticeCustom[A-Z][A-Za-z0-9]{1,40}$` (such as `latticeCustomWorkOrders`, `latticeCustomPartnerClaims`) are permitted. Protected system collections (`latticeApiKeys`, `latticeConnectors`, `latticePkiKeys`, `latticeCryptoLedger`, `users`, `roles`, etc.) are rejected.
-3. **Template & SSRF Safety**: Rejects `${...}` expressions, prototype-pollution keys (`__proto__`, `constructor`, `prototype`), and unsafe static/metadata URLs on `integration.http`, `ai.llm`, and `iot.twin_command`.
+| Guardrail | Enforcement Rule |
+| --- | --- |
+| DAG Bounds | `version = 2`, maximum `50` nodes (`MAX_FLOW_NODES`), maximum subflow recursion depth `8` (`MAX_HARD_DEPTH`), maximum `control.loop` iterations `100` (`MAX_LOOP_ITERATIONS`), no self-loops or cycles (`FLOW_CYCLE_DETECTED`), and exactly `1` `trigger.*` node when `requireTrigger: true`. |
+| Collection Allowlist | Only the 9 core business collections (`latticeRequests`, `latticeOrders`, `latticeOrderLines`, `latticeServiceTickets`, `latticeParaDocuments`, `latticeIncidentCases`, `latticeLocations`, `latticeAssets`, `latticeAgentProposals`) or custom collections matching `^latticeCustom[A-Z][A-Za-z0-9]{1,40}$` (such as `latticeCustomWorkOrders`, `latticeCustomPartnerClaims`) are permitted. Protected system collections (`latticeApiKeys`, `latticeConnectors`, `latticePkiKeys`, `latticeCryptoLedger`, `users`, `roles`, etc.) are rejected. |
+| Template & SSRF Safety | Rejects `${...}` expressions, prototype-pollution keys (`__proto__`, `constructor`, `prototype`), and unsafe static/metadata URLs on `integration.http`, `ai.llm`, and `iot.twin_command`. |
 
 ---
 
